@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+bin/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+
+# Bulk data and generated artifacts stay local.
+# The seed provenance snapshots are small and are required to rebuild
+# the catalog with etl/src/build_seed_places.py, so they are tracked.
+data/raw/*
+!data/raw/seed_evidence/
+data/processed/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Documentation is intentionally kept out of this repository (owner request).
+docs/
+
+# Local agent/tooling artifacts and audit scratch
+.atl/
+.tmp-documento/
+
+# AI audit reports and working checklists produced during development
+*_report.md
+egm_lite_checklist.md
+egm_lite_phase0_checklist.md

@@ -1,0 +1,22 @@
+name: ojo-del-valle
+
+services:
+  db:
+    image: postgis/postgis:17-3.7-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ojo_del_valle}
+      POSTGRES_USER: ${POSTGRES_USER:-ojo_del_valle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ojo_del_valle_local}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgis-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/20-ojo-del-valle.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgis-data:

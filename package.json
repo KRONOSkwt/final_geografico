@@ -1,0 +1,23 @@
+{
+  "name": "ojo-del-valle",
+  "private": true,
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": "22.14.0",
+    "pnpm": "10.12.1"
+  },
+  "scripts": {
+    "db:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "db:down": "docker compose -f infra/docker-compose.yml down",
+    "api:dev": "go -C apps/api run ./cmd/server",
+    "web:dev": "pnpm --filter web dev",
+    "dev": "concurrently --kill-others --names api,web \"pnpm api:dev\" \"pnpm web:dev\"",
+    "build": "go -C apps/api build -o ../../bin/ ./cmd/server && pnpm --filter web build",
+    "test": "go -C apps/api test ./... && pnpm --filter web test",
+    "typecheck": "pnpm --filter web typecheck",
+    "lint": "go -C apps/api vet ./... && pnpm typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "9.2.1"
+  }
+}

@@ -1,0 +1,1007 @@
+{
+  "generated_by": "etl/src/build_seed_places.py",
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "bbox_wgs84": [
+    -64.782,
+    -21.588,
+    -64.666,
+    -21.48
+  ],
+  "analytical_grid": {
+    "crs": "EPSG:32720",
+    "origin_utm": {
+      "x": 320384.8353024756,
+      "y": 7617764.314423008
+    },
+    "half_extent_m": 6000.0,
+    "pixel_size_m": 12.5,
+    "grid_cols": 960,
+    "grid_rows": 960
+  },
+  "qualification_gate": {
+    "status": "pending_human_decision",
+    "applies_to": "DEM vertical qualification thresholds and independent references",
+    "reference": "egm_lite_checklist.md line 12 (qualification_plan.json decision gate)",
+    "effect": "Seed elevations are provisional until the gate is approved."
+  },
+  "place_count": 18,
+  "category_counts": {
+    "espacios_publicos": 5,
+    "salud": 4,
+    "educacion": 3,
+    "transporte": 2,
+    "telecom": 4
+  },
+  "places": [
+    {
+      "seed_key": "osm:way/163307682",
+      "name": "Plaza Luis de Fuentes y Vargas",
+      "category_slug": "espacios_publicos",
+      "osm": {
+        "type": "way",
+        "id": 163307682,
+        "url": "https://www.openstreetmap.org/way/163307682",
+        "version": 5,
+        "timestamp": "2020-01-22T04:27:27Z",
+        "meta_available": true,
+        "tags": {
+          "addr:city": "Tarija",
+          "alt_name": "Plaza Central de Tarija",
+          "leisure": "park",
+          "name": "Plaza Luis de Fuentes y Vargas",
+          "operator": "GAMT",
+          "place": "square",
+          "start_date": "1771"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_163307682_full.json",
+      "lon": -64.7342453,
+      "lat": -21.5339022,
+      "utm": {
+        "x": 320390.504,
+        "y": 7617764.134,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1869.8,
+      "elevation": {
+        "value_msnm": 1869.8,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Plaza principal de Tarija, en el centro histórico, junto a la Catedral y la Casa de la Cultura.",
+      "useful_data": "Kilómetro 0 histórico y centro cívico de la ciudad (OSM leisure=park, place=square, start_date=1771)."
+    },
+    {
+      "seed_key": "osm:node/10222712917",
+      "name": "Mirador de la Loma de San Juan",
+      "category_slug": "espacios_publicos",
+      "osm": {
+        "type": "node",
+        "id": 10222712917,
+        "url": "https://www.openstreetmap.org/node/10222712917",
+        "version": 1,
+        "timestamp": "2022-11-28T02:21:49Z",
+        "meta_available": true,
+        "tags": {
+          "name": "Mirador de la Loma de San Juan",
+          "tourism": "viewpoint"
+        }
+      },
+      "point_method": "node_coordinate",
+      "evidence_artifact": "raw/seed_evidence/osm_api_node_10222712917.json",
+      "lon": -64.7379091,
+      "lat": -21.5287968,
+      "utm": {
+        "x": 320004.678,
+        "y": 7618325.167,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1894.3,
+      "elevation": {
+        "value_msnm": 1894.3,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Mirador urbano en la Loma de San Juan, con vista panorámica sobre la ciudad de Tarija.",
+      "useful_data": "Punto panorámico elevado (OSM tourism=viewpoint), apto como referencia de línea de vista."
+    },
+    {
+      "seed_key": "osm:way/403736446",
+      "name": "Parque Integral Los Chiquis",
+      "category_slug": "espacios_publicos",
+      "osm": {
+        "type": "way",
+        "id": 403736446,
+        "url": "https://www.openstreetmap.org/way/403736446",
+        "version": 6,
+        "timestamp": "2023-06-10T17:11:55Z",
+        "meta_available": true,
+        "tags": {
+          "addr:city": "Tarija",
+          "barrier": "yes",
+          "leisure": "park",
+          "name": "Parque Integral Los Chiquis"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_403736446_full.json",
+      "lon": -64.74606695,
+      "lat": -21.5125035,
+      "utm": {
+        "x": 319139.404,
+        "y": 7620119.687,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1914.1,
+      "elevation": {
+        "value_msnm": 1914.1,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Parque recreativo al norte de Tarija, en la ribera del río Guadalquivir. La adenda lo nombra \"Parque Temático Tarija (Los Chiquis)\"; la entidad OSM vigente es este parque.",
+      "useful_data": "Área recreativa de uso público (OSM leisure=park) al norte de la mancha urbana."
+    },
+    {
+      "seed_key": "osm:way/403736415",
+      "name": "Estadio IV Centenario",
+      "category_slug": "espacios_publicos",
+      "osm": {
+        "type": "way",
+        "id": 403736415,
+        "url": "https://www.openstreetmap.org/way/403736415",
+        "version": 5,
+        "timestamp": "2025-02-21T10:33:07Z",
+        "meta_available": true,
+        "tags": {
+          "barrier": "wall",
+          "leisure": "stadium",
+          "name": "Estadio IV Centenario",
+          "sport": "multi",
+          "wikidata": "Q3058801",
+          "wikipedia": "es:Estadio IV Centenario"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_403736415_full.json",
+      "lon": -64.7246291,
+      "lat": -21.5322941,
+      "utm": {
+        "x": 321384.674,
+        "y": 7617953.217,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1867.2,
+      "elevation": {
+        "value_msnm": 1867.2,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Estadio principal de Tarija, usado para fútbol y eventos masivos.",
+      "useful_data": "Recinto deportivo de alta concentración poblacional (OSM leisure=stadium, wikidata Q3058801)."
+    },
+    {
+      "seed_key": "osm:way/402924357",
+      "name": "Mercado Campesino",
+      "category_slug": "espacios_publicos",
+      "osm": {
+        "type": "way",
+        "id": 402924357,
+        "url": "https://www.openstreetmap.org/way/402924357",
+        "version": 4,
+        "timestamp": "2023-04-15T04:16:29Z",
+        "meta_available": true,
+        "tags": {
+          "amenity": "marketplace",
+          "name": "Mercado Campesino"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_402924357_full.json",
+      "lon": -64.7421766,
+      "lat": -21.5197021,
+      "utm": {
+        "x": 319551.356,
+        "y": 7619327.179,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1908.5,
+      "elevation": {
+        "value_msnm": 1908.5,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Principal centro de abastecimiento del norte de Tarija.",
+      "useful_data": "Mercado de abastecimiento con alta densidad comercial (OSM amenity=marketplace)."
+    },
+    {
+      "seed_key": "osm:way/203166558",
+      "name": "Hospital Regional San Juan de Dios",
+      "category_slug": "salud",
+      "osm": {
+        "type": "way",
+        "id": 203166558,
+        "url": "https://www.openstreetmap.org/way/203166558",
+        "version": 7,
+        "timestamp": "2025-11-14T22:10:39Z",
+        "meta_available": true,
+        "tags": {
+          "addr:street": "Calle Santa Cruz",
+          "amenity": "hospital",
+          "barrier": "yes",
+          "check_date": "2025-11-14",
+          "emergency": "yes",
+          "healthcare": "hospital",
+          "name": "Hospital Regional San Juan de Dios"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_203166558_full.json",
+      "lon": -64.72609324999999,
+      "lat": -21.52957025,
+      "utm": {
+        "x": 321229.666,
+        "y": 7618253.116,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1865.8,
+      "elevation": {
+        "value_msnm": 1865.8,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Hospital regional de tercer nivel de Tarija, en Calle Santa Cruz.",
+      "useful_data": "Hospital de referencia regional (OSM amenity=hospital); Calle Santa Cruz."
+    },
+    {
+      "seed_key": "osm:way/733437793",
+      "name": "Hospital Obrero",
+      "category_slug": "salud",
+      "osm": {
+        "type": "way",
+        "id": 733437793,
+        "url": "https://www.openstreetmap.org/way/733437793",
+        "version": 1,
+        "timestamp": "2019-10-11T00:50:33Z",
+        "meta_available": true,
+        "tags": {
+          "amenity": "hospital",
+          "barrier": "yes",
+          "emergency": "yes",
+          "healthcare": "hospital",
+          "healthcare:speciality": "general",
+          "name": "Hospital Obrero",
+          "operator": "CNS",
+          "operator:type": "public"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_733437793_full.json",
+      "lon": -64.72034554999999,
+      "lat": -21.53462125,
+      "utm": {
+        "x": 321831.248,
+        "y": 7617700.461,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1859.3,
+      "elevation": {
+        "value_msnm": 1859.3,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Hospital de la Caja Nacional de Salud en Tarija.",
+      "useful_data": "Hospital de la Caja Nacional de Salud (OSM amenity=hospital, operator=CNS)."
+    },
+    {
+      "seed_key": "osm:way/1086626300",
+      "name": "Hospital Materno Infantil Doctor Juan Manuel Jijena Durán",
+      "category_slug": "salud",
+      "osm": {
+        "type": "way",
+        "id": 1086626300,
+        "url": "https://www.openstreetmap.org/way/1086626300",
+        "version": 3,
+        "timestamp": "2026-04-16T14:41:51Z",
+        "meta_available": true,
+        "tags": {
+          "addr:city": "Tarija",
+          "addr:street": "Calle Sisalima",
+          "amenity": "hospital",
+          "barrier": "wall",
+          "emergency": "yes",
+          "healthcare": "hospital",
+          "healthcare:speciality": "maternity;gynaecology;paediatrics",
+          "loc_name": "Hospital Materno Infantil Tarija",
+          "name": "Hospital Materno Infantil Doctor Juan Manuel Jijena Durán",
+          "operator": "Hospital Materno Infantil Doctor Juan Manuel Jijena Durán",
+          "operator:type": "public"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_1086626300_full.json",
+      "lon": -64.73008955,
+      "lat": -21.5121672,
+      "utm": {
+        "x": 320794.33,
+        "y": 7620175.341,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1909.3,
+      "elevation": {
+        "value_msnm": 1909.3,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Hospital materno infantil de referencia en Tarija.",
+      "useful_data": "Atención materno-infantil (OSM amenity=hospital); Calle Sisalima."
+    },
+    {
+      "seed_key": "osm:way/753838577",
+      "name": "Hospital COSSMIL",
+      "category_slug": "salud",
+      "osm": {
+        "type": "way",
+        "id": 753838577,
+        "url": "https://www.openstreetmap.org/way/753838577",
+        "version": 1,
+        "timestamp": "2019-12-09T07:25:12Z",
+        "meta_available": true,
+        "tags": {
+          "amenity": "hospital",
+          "barrier": "yes",
+          "healthcare": "hospital",
+          "healthcare:speciality": "general",
+          "name": "Hospital COSSMIL"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_753838577_full.json",
+      "lon": -64.7277572,
+      "lat": -21.53986755,
+      "utm": {
+        "x": 321069.917,
+        "y": 7617111.125,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1861.3,
+      "elevation": {
+        "value_msnm": 1861.3,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Hospital de la Corporación del Seguro Social Militar (COSSMIL) en Tarija.",
+      "useful_data": "Hospital del seguro social militar (OSM amenity=hospital)."
+    },
+    {
+      "seed_key": "osm:way/94707526",
+      "name": "Campus Universitario UAJMS (El Tejar)",
+      "category_slug": "educacion",
+      "osm": {
+        "type": "way",
+        "id": 94707526,
+        "url": "https://www.openstreetmap.org/way/94707526",
+        "version": 16,
+        "timestamp": "2022-04-21T05:08:33Z",
+        "meta_available": true,
+        "tags": {
+          "addr:city": "Tarija",
+          "addr:housenumber": "149",
+          "addr:postcode": "51",
+          "addr:street": "Avenida Jaime Paz Zamora",
+          "amenity": "university",
+          "barrier": "wall",
+          "contact:email": "rrpp@uajms.edu.bo",
+          "contact:website": "http://www.uajms.edu.bo/",
+          "name": "Universidad Autónoma Juan Misael Saracho",
+          "operator": "Universidad Autónoma Juan Misael Saracho",
+          "operator:type": "public",
+          "short_name": "UAJMS",
+          "start_date": "1946-06-06"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_94707526_full.json",
+      "lon": -64.72160935,
+      "lat": -21.546811050000002,
+      "utm": {
+        "x": 321715.227,
+        "y": 7616349.404,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1849.8,
+      "elevation": {
+        "value_msnm": 1849.8,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Campus central de la Universidad Autónoma Juan Misael Saracho, en la zona El Tejar.",
+      "useful_data": "Campus universitario principal (OSM amenity=university, start_date=1946-06-06, operador público)."
+    },
+    {
+      "seed_key": "osm:node/2128610118",
+      "name": "Colegio San Bernardo",
+      "category_slug": "educacion",
+      "osm": {
+        "type": "node",
+        "id": 2128610118,
+        "url": "https://www.openstreetmap.org/node/2128610118",
+        "version": 4,
+        "timestamp": "2018-07-07T16:26:41Z",
+        "meta_available": true,
+        "tags": {
+          "addr:city": "Tarija",
+          "addr:street": "Calle Corrado",
+          "amenity": "school",
+          "name": "Colegio San Bernardo"
+        }
+      },
+      "point_method": "node_coordinate",
+      "evidence_artifact": "raw/seed_evidence/osm_api_node_2128610118.json",
+      "lon": -64.7330365,
+      "lat": -21.5305467,
+      "utm": {
+        "x": 320511.598,
+        "y": 7618137.036,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1875.1,
+      "elevation": {
+        "value_msnm": 1875.1,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Unidad educativa en el centro de Tarija.",
+      "useful_data": "Unidad educativa (OSM amenity=school); Calle Corrado."
+    },
+    {
+      "seed_key": "osm:way/505685919",
+      "name": "Postgrado UAJMS",
+      "category_slug": "educacion",
+      "osm": {
+        "type": "way",
+        "id": 505685919,
+        "url": "https://www.openstreetmap.org/way/505685919",
+        "version": 2,
+        "timestamp": "2022-03-22T19:13:38Z",
+        "meta_available": true,
+        "tags": {
+          "amenity": "university",
+          "name": "Postgrado UAJMS",
+          "opening_hours": "08:30-12:30,15:30-20:00"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_505685919_full.json",
+      "lon": -64.72451985000001,
+      "lat": -21.535590499999998,
+      "utm": {
+        "x": 321400.024,
+        "y": 7617588.376,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1867.1,
+      "elevation": {
+        "value_msnm": 1867.1,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Edificio de postgrado de la Universidad Autónoma Juan Misael Saracho.",
+      "useful_data": "Sede de postgrado universitario (OSM amenity=university)."
+    },
+    {
+      "seed_key": "osm:way/458208038",
+      "name": "Terminal de Buses de Tarija",
+      "category_slug": "transporte",
+      "osm": {
+        "type": "way",
+        "id": 458208038,
+        "url": "https://www.openstreetmap.org/way/458208038",
+        "version": 3,
+        "timestamp": "2025-12-06T01:10:57Z",
+        "meta_available": true,
+        "tags": {
+          "addr:city": "Tarija",
+          "building": "transportation",
+          "building:levels": "2",
+          "name": "Terminal de Buses Tarija",
+          "smoking": "no"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_458208038_full.json",
+      "lon": -64.67423335000001,
+      "lat": -21.5602078,
+      "utm": {
+        "x": 326638.314,
+        "y": 7614919.609,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": false,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": false,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1851.9,
+      "elevation": {
+        "value_msnm": 1851.9,
+        "source": "fabdem_v1_2_source_raster",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Terminal interdepartamental de buses de Tarija, en la Avenida Panamericana (zona Portillo).",
+      "useful_data": "Terminal interdepartamental (OSM building=transportation, building:levels=2; amenity=bus_station en la relación OSM 19924161)."
+    },
+    {
+      "seed_key": "osm:way/103507980",
+      "name": "Terminal Aeropuerto Capitán Oriel Lea Plaza",
+      "category_slug": "transporte",
+      "osm": {
+        "type": "way",
+        "id": 103507980,
+        "url": "https://www.openstreetmap.org/way/103507980",
+        "version": 9,
+        "timestamp": "2026-11-06T03:42:34Z",
+        "meta_available": true,
+        "tags": {
+          "aeroway": "terminal",
+          "building": "transportation",
+          "building:levels": "2",
+          "name": "Terminal Capitán Oriel Lea Plaza",
+          "operator": "Navegación Aérea y Aeropuertos Bolivianos",
+          "operator:short": "NAABOL",
+          "operator:type": "public",
+          "roof:shape": "flat",
+          "start_date": "1969",
+          "wheelchair": "designated"
+        }
+      },
+      "point_method": "bbox_center_from_member_nodes",
+      "evidence_artifact": "raw/seed_evidence/osm_api_way_103507980_full.json",
+      "lon": -64.70873795,
+      "lat": -21.54743155,
+      "utm": {
+        "x": 323049.196,
+        "y": 7616295.367,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1862.4,
+      "elevation": {
+        "value_msnm": 1862.4,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Terminal de pasajeros del Aeropuerto Capitán Oriel Lea Plaza (IATA: TJA).",
+      "useful_data": "Terminal aérea (OSM aeroway=terminal); operada por NAABOL; 2 niveles."
+    },
+    {
+      "seed_key": "osm:node/7127548970",
+      "name": "Antena",
+      "category_slug": "telecom",
+      "osm": {
+        "type": "node",
+        "id": 7127548970,
+        "url": "https://www.openstreetmap.org/node/7127548970",
+        "version": 2,
+        "timestamp": "2022-03-22T19:13:38Z",
+        "meta_available": true,
+        "tags": {
+          "communication:mobile_phone": "yes",
+          "height": "30",
+          "man_made": "mast",
+          "name": "Antena",
+          "tower:construction": "lattice_steel",
+          "tower:type": "communication"
+        }
+      },
+      "point_method": "node_coordinate",
+      "evidence_artifact": "raw/seed_evidence/osm_api_node_7127548970.json",
+      "lon": -64.7162332,
+      "lat": -21.535209,
+      "utm": {
+        "x": 322257.956,
+        "y": 7617640.078,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1863.6,
+      "elevation": {
+        "value_msnm": 1863.6,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Mástil de comunicaciones móviles de 30 m con estructura de celosía de acero.",
+      "useful_data": "Infraestructura de telecomunicaciones real (OSM man_made=mast, tower:type=communication, height=30)."
+    },
+    {
+      "seed_key": "osm:node/11328520504",
+      "name": "Torre de comunicaciones OSM 11328520504",
+      "category_slug": "telecom",
+      "osm": {
+        "type": "node",
+        "id": 11328520504,
+        "url": "https://www.openstreetmap.org/node/11328520504",
+        "version": 2,
+        "timestamp": "2025-07-13T03:01:02Z",
+        "meta_available": true,
+        "tags": {
+          "height": "30",
+          "man_made": "tower",
+          "tower:construction": "freestanding",
+          "tower:type": "communication"
+        }
+      },
+      "point_method": "node_coordinate",
+      "evidence_artifact": "raw/seed_evidence/osm_api_node_11328520504.json",
+      "lon": -64.7547322,
+      "lat": -21.5041912,
+      "utm": {
+        "x": 318231.299,
+        "y": 7621029.944,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1953.0,
+      "elevation": {
+        "value_msnm": 1953.0,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Torre de comunicaciones en el sector noroeste periurbano de Tarija. OSM no registra un nombre propio.",
+      "useful_data": "Torre de telecomunicaciones real de 30 m (OSM man_made=tower, tower:type=communication, height=30)."
+    },
+    {
+      "seed_key": "osm:node/13356763127",
+      "name": "Torre de comunicaciones OSM 13356763127",
+      "category_slug": "telecom",
+      "osm": {
+        "type": "node",
+        "id": 13356763127,
+        "url": "https://www.openstreetmap.org/node/13356763127",
+        "version": 1,
+        "timestamp": "2025-12-06T01:10:57Z",
+        "meta_available": true,
+        "tags": {
+          "communication:mobile_phone": "yes",
+          "man_made": "tower",
+          "tower:construction": "lattice",
+          "tower:type": "communication"
+        }
+      },
+      "point_method": "node_coordinate",
+      "evidence_artifact": "raw/seed_evidence/osm_api_node_13356763127.json",
+      "lon": -64.6743484,
+      "lat": -21.5590814,
+      "utm": {
+        "x": 326625.058,
+        "y": 7615044.19,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": false,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": false,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1855.2,
+      "elevation": {
+        "value_msnm": 1855.2,
+        "source": "fabdem_v1_2_source_raster",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Torre de comunicaciones junto a la Terminal de Buses de Tarija. OSM no registra un nombre propio.",
+      "useful_data": "Torre de telecomunicaciones real (OSM man_made=tower, tower:type=communication); altura no registrada."
+    },
+    {
+      "seed_key": "osm:node/14143486268",
+      "name": "Torre de comunicaciones OSM 14143486268",
+      "category_slug": "telecom",
+      "osm": {
+        "type": "node",
+        "id": 14143486268,
+        "url": "https://www.openstreetmap.org/node/14143486268",
+        "version": 1,
+        "timestamp": "2026-09-03T01:08:07Z",
+        "meta_available": true,
+        "tags": {
+          "man_made": "tower",
+          "tower:construction": "freestanding",
+          "tower:type": "communication"
+        }
+      },
+      "point_method": "node_coordinate",
+      "evidence_artifact": "raw/seed_evidence/osm_api_node_14143486268.json",
+      "lon": -64.7102769,
+      "lat": -21.5465193,
+      "utm": {
+        "x": 322888.685,
+        "y": 7616394.62,
+        "crs": "EPSG:32720"
+      },
+      "inside_bbox_wgs84": true,
+      "inside_analytical_grid": true,
+      "cartographic_check": {
+        "bbox_wgs84": [
+          -64.782,
+          -21.588,
+          -64.666,
+          -21.48
+        ],
+        "inside_bbox_wgs84": true,
+        "inside_analytical_grid": true,
+        "reprojection": "pyproj Transformer EPSG:4326 -> EPSG:32720 (always_xy)",
+        "grid_test": "GridSpec.contains_utm on the canonical 960x960 grid (12.5 m, 6000 m half-extent)"
+      },
+      "elev_msnm": 1862.4,
+      "elevation": {
+        "value_msnm": 1862.4,
+        "source": "fabdem_v1_2_canonical_grid",
+        "status": "provisional_unqualified",
+        "vertical_datum": "EGM2008 (EPSG:3855)",
+        "note": "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 qualification decision gate has not approved vertical thresholds."
+      },
+      "description": "Torre de comunicaciones en el sector del aeropuerto. OSM no registra un nombre propio.",
+      "useful_data": "Torre de telecomunicaciones real (OSM man_made=tower, tower:type=communication); altura no registrada."
+    }
+  ]
+}

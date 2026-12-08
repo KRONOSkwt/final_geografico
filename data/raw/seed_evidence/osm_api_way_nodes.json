@@ -1,0 +1,37 @@
+{
+  "163307682": {
+    "n_nodes": 13,
+    "n_coords": 13,
+    "mean_lon": -64.73426426923076,
+    "mean_lat": -21.53387126153846,
+    "closed": true
+  },
+  "403736446": {
+    "n_nodes": 27,
+    "n_coords": 27,
+    "mean_lon": -64.74655741481482,
+    "mean_lat": -21.511886844444444,
+    "closed": true
+  },
+  "403736415": {
+    "n_nodes": 25,
+    "n_coords": 25,
+    "mean_lon": -64.724455568,
+    "mean_lat": -21.532001792000003,
+    "closed": true
+  },
+  "429327590": {
+    "n_nodes": 32,
+    "n_coords": 32,
+    "mean_lon": -64.744161609375,
+    "mean_lat": -21.537648528125,
+    "closed": true
+  },
+  "458208038": {
+    "n_nodes": 11,
+    "n_coords": 11,
+    "mean_lon": -64.674285,
+    "mean_lat": -21.560245790909093,
+    "closed": true
+  }
+}

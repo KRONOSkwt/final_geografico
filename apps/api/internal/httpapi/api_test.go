@@ -555,6 +555,41 @@ func TestScenarios(t *testing.T) {
 	}
 }
 
+func TestSPAServing(t *testing.T) {
+	api, _ := newAPI(t)
+	api.WebDir = t.TempDir()
+	if err := os.WriteFile(filepath.Join(api.WebDir, "index.html"), []byte("<html>spa</html>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(api.WebDir, "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(api.WebDir, "assets", "app.js"), []byte("console.log(1)"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if rec := do(t, api, http.MethodGet, "/", nil); rec.Code != http.StatusOK || rec.Body.String() != "<html>spa</html>" {
+		t.Fatalf("root = %d %q", rec.Code, rec.Body)
+	}
+	if rec := do(t, api, http.MethodGet, "/assets/app.js", nil); rec.Code != http.StatusOK || rec.Body.String() != "console.log(1)" {
+		t.Fatalf("asset = %d %q", rec.Code, rec.Body)
+	}
+	// Deep client route falls back to index.html.
+	if rec := do(t, api, http.MethodGet, "/some/client/route", nil); rec.Code != http.StatusOK || rec.Body.String() != "<html>spa</html>" {
+		t.Fatalf("fallback = %d %q", rec.Code, rec.Body)
+	}
+	// Unknown API route stays a JSON 404.
+	rec := do(t, api, http.MethodGet, "/api/unknown", nil)
+	if rec.Code != http.StatusNotFound || !bytes.Contains(rec.Body.Bytes(), []byte(`"code":"not_found"`)) {
+		t.Fatalf("api 404 = %d %q", rec.Code, rec.Body)
+	}
+	// No bundle configured.
+	api.WebDir = ""
+	if rec := do(t, api, http.MethodGet, "/", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("unbundled = %d", rec.Code)
+	}
+}
+
 func TestStoreFailureIs503(t *testing.T) {
 	api, _ := newAPI(t)
 	api.Store = &failingStore{}

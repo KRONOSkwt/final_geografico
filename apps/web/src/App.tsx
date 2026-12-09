@@ -36,6 +36,11 @@ export function App() {
   const generation = useGeneration()
   const requestCoverage = useCoverageRequest()
   const panelsCollapsed = useAppStore((state) => state.panelsCollapsed)
+  const placePick = useAppStore((state) => state.placePick)
+  const placePreview = useAppStore((state) => state.placePreview)
+  // While the new-place form is open (picking or with a picked point), the
+  // sidebar shows only that form so the user can focus on registering the place.
+  const placeFocused = placePick || placePreview !== null
 
   // H collapses the HUD panels (docs/04 Fase 5), except while typing in a field.
   useEffect(() => {
@@ -104,13 +109,16 @@ export function App() {
       <div className="flex min-h-0 flex-1">
         {!panelsCollapsed && (
           <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-slate-800 bg-slate-950 p-3 xl:w-96">
-            {generation.kind === 'ready' && <CameraPanel />}
-            {generation.kind === 'ready' && <TowerControl generation={generation.generation} />}
-            {generation.kind === 'ready' && <LayersPanel />}
-            <MetricsPanel />
-            {generation.kind === 'ready' && <ProfilePanel generation={generation.generation} />}
-            <ScenarioPanel />
-            <SelectedBuildingPanel />
+            {/* Hidden (not unmounted) while the new-place form is focused, so the form keeps its state. */}
+            <div className={placeFocused ? 'hidden' : 'contents'}>
+              {generation.kind === 'ready' && <CameraPanel />}
+              {generation.kind === 'ready' && <TowerControl generation={generation.generation} />}
+              {generation.kind === 'ready' && <LayersPanel />}
+              <MetricsPanel />
+              {generation.kind === 'ready' && <ProfilePanel generation={generation.generation} />}
+              <ScenarioPanel />
+              <SelectedBuildingPanel />
+            </div>
             {generation.kind === 'ready' && <PlacesPanel generation={generation.generation} />}
           </aside>
         )}

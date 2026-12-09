@@ -68,6 +68,8 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
       (!search || place.name.toLowerCase().includes(search.toLowerCase())),
   )
   const selected = places.find((place) => place.id === selectedPlaceId) ?? null
+  // Focused mode: only the new-place form, nothing else in this panel.
+  const focusedForm = form?.mode === 'new' && (placePick || placePreview !== null)
 
   const coverageLabel = (place: Place): string => {
     if (!mask) return status === 'pending' ? 'Cobertura pendiente' : 'Cobertura no disponible'
@@ -163,7 +165,8 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   )
 
   return (
-    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Lugares">
+    <section className={`rounded border p-3 text-sm ${focusedForm ? 'border-orange-700 bg-slate-950' : 'border-slate-700'}`} aria-label="Lugares">
+      <div className={focusedForm ? 'hidden' : undefined}>
       <div className="flex items-center justify-between">
         <h2 className="font-medium">Lugares</h2>
         <button type="button" onClick={startNew} className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700">
@@ -241,9 +244,10 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
           </div>
         </article>
       )}
+      </div>
 
       {form && (
-        <div className="mt-2 rounded border border-orange-700 p-2">
+        <div className={`rounded border border-orange-700 p-2 ${focusedForm ? 'bg-slate-900' : 'mt-2'}`}>
           <h3 className="text-xs font-medium text-orange-300">{form.mode === 'edit' ? 'Editar lugar' : 'Nuevo lugar'}</h3>
           {form.mode === 'new' && placePick && (
             <p className="text-xs text-slate-400">Haz clic en el mapa 2D para fijar las coordenadas, o escríbelas abajo.</p>

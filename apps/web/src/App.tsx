@@ -3,8 +3,11 @@
 import { Component, useEffect, type ReactNode } from 'react'
 import { fetchCategories, fetchPlaces } from './api/client'
 import { CameraPanel } from './components/CameraPanel'
+import { LayersPanel } from './components/LayersPanel'
 import { MetricsPanel } from './components/MetricsPanel'
 import { PlacesPanel } from './components/PlacesPanel'
+import { ProfilePanel } from './components/ProfilePanel'
+import { ScenarioPanel } from './components/ScenarioPanel'
 import { SelectedBuildingPanel } from './components/SelectedBuildingPanel'
 import { TowerControl } from './components/TowerControl'
 import { useCoverageRequest } from './hooks/useCoverageRequest'
@@ -32,6 +35,19 @@ export function App() {
   const setCategories = useAppStore((state) => state.setCategories)
   const generation = useGeneration()
   const requestCoverage = useCoverageRequest()
+  const panelsCollapsed = useAppStore((state) => state.panelsCollapsed)
+
+  // H collapses the HUD panels (docs/04 Fase 5), except while typing in a field.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== 'KeyH') return
+      const target = event.target
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return
+      useAppStore.getState().togglePanels()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   // Places and categories load from the API only.
   useEffect(() => {
@@ -73,7 +89,7 @@ export function App() {
       <header className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
         <div>
           <h1 className="text-lg font-semibold">Ojo del Valle</h1>
-          <p className="text-xs text-slate-400">Tarija visibility and coverage analysis</p>
+          <p className="text-xs text-slate-400">Tarija visibility and coverage analysis · H hides panels</p>
         </div>
         <div role="group" aria-label="View mode" className="flex overflow-hidden rounded border border-slate-700">
           <button type="button" onClick={() => setView('2d')} className={toggleClass(view === '2d')}>
@@ -86,13 +102,18 @@ export function App() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-slate-800 p-3">
-          {generation.kind === 'ready' && <CameraPanel />}
-          {generation.kind === 'ready' && <TowerControl generation={generation.generation} />}
-          <MetricsPanel />
-          <SelectedBuildingPanel />
-          {generation.kind === 'ready' && <PlacesPanel generation={generation.generation} />}
-        </aside>
+        {!panelsCollapsed && (
+          <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-slate-800 p-3 xl:w-96">
+            {generation.kind === 'ready' && <CameraPanel />}
+            {generation.kind === 'ready' && <TowerControl generation={generation.generation} />}
+            {generation.kind === 'ready' && <LayersPanel />}
+            <MetricsPanel />
+            {generation.kind === 'ready' && <ProfilePanel generation={generation.generation} />}
+            <ScenarioPanel />
+            <SelectedBuildingPanel />
+            {generation.kind === 'ready' && <PlacesPanel generation={generation.generation} />}
+          </aside>
+        )}
         <main className="min-w-0 flex-1">
           <ViewBoundary>
             {generation.kind === 'loading' && <p className="p-4">Loading the published generation…</p>}

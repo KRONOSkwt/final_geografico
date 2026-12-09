@@ -21,6 +21,7 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform sampler2D uMask;
+  uniform float uOpacity;
   varying vec2 vMaskUv;
   void main() {
     float red = texture2D(uMask, vMaskUv).r;
@@ -31,7 +32,7 @@ const fragmentShader = /* glsl */ `
       : byte < 2.5
         ? vec3(0.20, 0.90, 0.45)
         : vec3(1.00, 0.75, 0.10);
-    gl_FragColor = vec4(color, 0.55);
+    gl_FragColor = vec4(color, uOpacity);
   }
 `
 
@@ -40,11 +41,13 @@ export function CoverageOverlay({
   mask,
   grid,
   visible,
+  opacity = 0.55,
 }: {
   geometryData: TerrainGeometryData
   mask: Uint8Array | null
   grid: GridTransform
   visible: boolean
+  opacity?: number
 }) {
   const texture = useMemo(() => {
     const data = mask ?? new Uint8Array(grid.cellCount)
@@ -68,14 +71,14 @@ export function CoverageOverlay({
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { uMask: { value: texture } },
+        uniforms: { uMask: { value: texture }, uOpacity: { value: opacity } },
         vertexShader,
         fragmentShader,
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
       }),
-    [texture],
+    [texture, opacity],
   )
 
   if (!visible) return null

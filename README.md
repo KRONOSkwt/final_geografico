@@ -200,7 +200,7 @@ Esto es deliberadamente honesto:
 - El mapa base es **cartografía renderizada offline** (hillshade + hipsometría + vectores), no ortofoto satelital.
 - Alturas de edificios: 27 con dato de origen y 645 estimadas por área (política documentada).
 - WebXR real requiere visor o emulador; el navegador de escritorio no lo emula solo.
-- Presupuesto de rendimiento: el caso de estrés de 8 km (1 torre ≤150 ms, 5 torres ≤400 ms) se mide en el equipo objetivo; en esta laptop de desarrollo el motor exacto queda ~10–30 % por encima (ver §8.6), mientras que el radio real de la demo (3,5 km) queda holgado. No se adoptó la aproximación para cerrar la brecha sin aprobación.
+- Presupuesto de rendimiento: el caso de estrés de 8 km (1 torre ≤150 ms, 5 torres ≤400 ms) se mide en el equipo objetivo; en esta laptop de desarrollo el motor exacto queda ~10–30 % por encima (ver §8.6), mientras que el radio real de la demo (1,5 km) queda holgado. No se adoptó la aproximación para cerrar la brecha sin aprobación.
 - Entorno local: Node v24 en vez del pin 22.14.0 (no bloqueante), Go 1.27 local con toolchain declarado 1.26.
 - Windows PowerShell muestra los `NOTICE` de `psql` y avisos de git en stderr como texto rojo; son inofensivos.
 

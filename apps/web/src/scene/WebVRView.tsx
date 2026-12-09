@@ -2,7 +2,7 @@
 
 import { Canvas } from '@react-three/fiber'
 import { XR, createXRStore } from '@react-three/xr'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useCallback, useMemo, useRef } from 'react'
 import SunCalc from 'suncalc'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { useAppStore } from '../store/useAppStore'
@@ -12,6 +12,7 @@ import { CoverageOverlay } from './CoverageOverlay'
 import { PlaceMarkers } from './PlaceMarkers'
 import { TerrainMesh } from './TerrainMesh'
 import { TowerMarker } from './TowerMarker'
+import { TowerPlacement } from './TowerPlacement'
 import { buildTerrainGeometry } from './terrainGeometry'
 import { useBuildingSelection } from './useBuildingSelection'
 
@@ -21,11 +22,16 @@ export function WebVRView({ generation }: { generation: LoadedGeneration }) {
   const terrain = useMemo(() => buildTerrainGeometry(generation.grid, generation.dem), [generation])
   const mask = useAppStore((state) => state.coverage.mask)
   const coverageVisible = useAppStore((state) => state.layers.coverage)
+  const cameraMode = useAppStore((state) => state.cameraMode)
   const towers = useAppStore((state) => state.towers)
   const places = useAppStore((state) => state.places)
   const solarMinutes = useAppStore((state) => state.solarMinutes)
   const coverageOpacity = useAppStore((state) => state.coverageOpacity)
   const selection = useBuildingSelection(generation)
+  const missedRef = useRef<((event: MouseEvent) => void) | null>(null)
+  const setPlacement = useCallback((handler: ((event: MouseEvent) => void) | null) => {
+    missedRef.current = handler
+  }, [])
 
   // Solar light for Tarija at the selected solar hour (fixed reference date).
   const sun = useMemo(() => {
@@ -53,11 +59,16 @@ export function WebVRView({ generation }: { generation: LoadedGeneration }) {
       >
         Enter VR
       </button>
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [6000, 5200, 9000], fov: 55, near: 1, far: 60000 }}>
+      <Canvas
+        dpr={[1, 1.5]}
+        frameloop={cameraMode === 'street' ? 'always' : 'demand'}
+        onPointerMissed={(event) => missedRef.current?.(event)}
+        camera={{ position: [6000, 5200, 9000], fov: 55, near: 1, far: 60000 }}
+      >
         <XR store={xrStore}>
           <color attach="background" args={['#0b1220']} />
           <ambientLight intensity={0.5} />
-          <directionalLight position={sun.position} intensity={sun.intensity} castShadow />
+          <directionalLight position={sun.position} intensity={sun.intensity} />
           <CameraRig generation={generation} />
           <Suspense fallback={null}>
             <TerrainMesh geometryData={terrain} />
@@ -72,6 +83,7 @@ export function WebVRView({ generation }: { generation: LoadedGeneration }) {
               <TowerMarker key={tower.id} tower={tower} grid={generation.grid} dem={generation.dem} />
             ))}
             <PlaceMarkers places={places} grid={generation.grid} dem={generation.dem} />
+            <TowerPlacement generation={generation} terrain={terrain} onReady={setPlacement} />
           </Suspense>
         </XR>
       </Canvas>

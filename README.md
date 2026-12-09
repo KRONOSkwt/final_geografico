@@ -24,7 +24,8 @@ Navegador con WebGL/WebXR en PC o laptop. **No se requiere hardware externo**: e
 - **Perfil A→B**: corte del enlace (DEM, DSM, rayo), distancia, primer bloqueo y despeje mínimo.
 - **Lugares**: catálogo en PostGIS con fichas, búsqueda, filtros por categoría y alta/edición.
 - **Escenarios**: guardar, recuperar, borrar y comparar estados de torres con sus métricas.
-- **Cámaras**: orbital (maqueta), primera persona a nivel de calle (con colisiones y reglas de pendiente) y cima de torre.
+- **Cámaras**: orbital (maqueta), primera persona a nivel de calle (con colisiones y reglas de pendiente) y cima de torre. La cámara orbital está acotada para no mirar el mapa desde abajo.
+- **Edición de torres (hasta 5)**: altura de mástil, radio de cobertura y altura de receptor *Rx*; la torre activa se mueve **haciendo click en el mapa 2D o en el terreno 3D**, o escribiendo **Lat/Lon** exactas. Radio por defecto **1,5 km**.
 
 ---
 

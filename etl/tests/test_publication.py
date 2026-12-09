@@ -110,5 +110,5 @@ class PublicationTests(unittest.TestCase):
                 self.assertEqual(stderr.getvalue(), "")
                 self.assertEqual(
                     stdout.getvalue(),
-                    "" if failure else '{"stage": "05_load_postgis", "dataset_id": "synthetic", "buildings_loaded": 2}\n',
+                    "" if failure else '{"stage": "05_load_postgis", "dataset_id": "synthetic", "tier": "analytical", "buildings_loaded": 2}\n',
                 )

@@ -3,6 +3,7 @@
 import type { TowerInput } from '../api/client'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { useCoverageRequest } from '../hooks/useCoverageRequest'
+import { playFeedback } from '../sound/feedback'
 import { useAppStore } from '../store/useAppStore'
 
 export function TowerControl({ generation }: { generation: LoadedGeneration }) {
@@ -14,6 +15,7 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
 
   const commit = (next: TowerInput) => {
     useAppStore.getState().upsertTower(next)
+    playFeedback(useAppStore.getState().muted, 480)
     void requestCoverage(useAppStore.getState().towers, curvature)
   }
 

@@ -6,6 +6,7 @@
 
 import type { Place } from '../api/client'
 import type { LoadedGeneration } from '../hooks/useGeneration'
+import { playFeedback } from '../sound/feedback'
 import { useAppStore } from '../store/useAppStore'
 
 export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
@@ -19,6 +20,10 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   const selectPlace = useAppStore((state) => state.selectPlace)
   const mask = useAppStore((state) => state.coverage.mask)
   const status = useAppStore((state) => state.coverage.status)
+  const setView = useAppStore((state) => state.setView)
+  const setCameraMode = useAppStore((state) => state.setCameraMode)
+  const setFocusTarget = useAppStore((state) => state.setFocusTarget)
+  const muted = useAppStore((state) => state.muted)
 
   const filtered = places.filter(
     (place) =>
@@ -63,7 +68,10 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
           <li key={place.id}>
             <button
               type="button"
-              onClick={() => selectPlace(place.id)}
+              onClick={() => {
+                selectPlace(place.id)
+                playFeedback(muted, 740)
+              }}
               className={`flex w-full items-center gap-2 rounded px-1.5 py-1 text-left hover:bg-slate-800 ${place.id === selectedPlaceId ? 'bg-slate-800' : ''}`}
             >
               <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: place.color_hex }} />
@@ -88,6 +96,32 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
             <dt className="text-slate-400">Coverage</dt>
             <dd>{coverageLabel(selected)}</dd>
           </dl>
+          <div className="mt-2 flex flex-wrap gap-1 text-xs">
+            <button type="button" onClick={() => setView('vr')} className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700">
+              View in VR
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setView('vr')
+                setFocusTarget({ utm_x: selected.utm_x, utm_y: selected.utm_y, mode: 'explore' })
+              }}
+              className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
+            >
+              Explore in VR
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setView('vr')
+                setCameraMode('street')
+                setFocusTarget({ utm_x: selected.utm_x, utm_y: selected.utm_y, mode: 'teleport' })
+              }}
+              className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
+            >
+              Teleport here (1:1)
+            </button>
+          </div>
         </article>
       )}
     </section>

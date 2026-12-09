@@ -6,6 +6,23 @@ import type { ViewshedMetrics } from '../api/protocol'
 
 export type ViewMode = '2d' | 'vr'
 export type CoverageStatus = 'idle' | 'pending' | 'ready' | 'error'
+export type CameraMode = 'orbit' | 'street' | 'tower'
+
+/** GET /api/buildings/:id payload plus its IDX1 cell indices. */
+export type SelectedBuilding = {
+  id: number
+  name: string | null
+  height_m: number
+  levels: number | null
+  height_source: string
+  area_m2: number
+  centroid_x: number
+  centroid_y: number
+  cell_indices: number[]
+}
+
+/** Place action target consumed by the CameraRig. */
+export type FocusTarget = { utm_x: number; utm_y: number; mode: 'explore' | 'teleport' }
 
 export type CoverageState = {
   status: CoverageStatus
@@ -40,6 +57,14 @@ export type AppState = {
   setCategoryFilter: (slug: string | null) => void
   selectedPlaceId: number | null
   selectPlace: (id: number | null) => void
+  cameraMode: CameraMode
+  setCameraMode: (mode: CameraMode) => void
+  muted: boolean
+  toggleMuted: () => void
+  selectedBuilding: SelectedBuilding | null
+  setSelectedBuilding: (building: SelectedBuilding | null) => void
+  focusTarget: FocusTarget | null
+  setFocusTarget: (target: FocusTarget | null) => void
 }
 
 const initialCoverage: CoverageState = {
@@ -98,4 +123,12 @@ export const useAppStore = create<AppState>((set) => ({
   setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
   selectedPlaceId: null,
   selectPlace: (selectedPlaceId) => set({ selectedPlaceId }),
+  cameraMode: 'orbit',
+  setCameraMode: (cameraMode) => set({ cameraMode }),
+  muted: false,
+  toggleMuted: () => set((state) => ({ muted: !state.muted })),
+  selectedBuilding: null,
+  setSelectedBuilding: (selectedBuilding) => set({ selectedBuilding }),
+  focusTarget: null,
+  setFocusTarget: (focusTarget) => set({ focusTarget }),
 }))

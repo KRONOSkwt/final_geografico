@@ -1,6 +1,6 @@
 # Ojo del Valle
 
-**Integrantes del equipo:** _(completar nombres)_
+**Integrantes del equipo:** Sebastian Garron Vaca y Daniel Cortez Huet.
 
 **Modalidad elegida:** Modalidad A — Web con complemento VR (misma fuente de datos PostGIS).
 
@@ -48,7 +48,9 @@ Navegador con WebGL/WebXR en PC o laptop. **No se requiere hardware externo**: e
 │  ├─ seed_places.sql         # Semilla idempotente de lugares (generada)
 │  └─ seed_places_evidence.json
 ├─ scripts/
-│  └─ demo.ps1                # Punto de entrada único idempotente del paquete
+│  ├─ demo.ps1                # Punto de entrada único idempotente del paquete
+│  ├─ export-db.ps1           # Volcado lógico de lugares y escenarios para otra CPU
+│  └─ import-db.ps1           # Restauración protegida de ese volcado
 ├─ data/                      # NO versionado (ver §6): data/raw y data/processed
 ├─ docs/                      # Documentación oficial del proyecto (no versionada por pedido del dueño)
 └─ odd/tasks/                 # Registros de trabajo por fase
@@ -168,6 +170,20 @@ pnpm lint        # go vet + typecheck
 `pnpm bench:replay` reproduce el escenario de medición del plan (docs/04 §3): carga la generación publicada desde disco (sin base de datos), calienta, repite cada operación y reporta mediana/p95/máximo junto al presupuesto del PRD §6.1 (1 torre ≤150 ms, 5 torres ≤400 ms, perfil ≤20 ms, métricas ≤250 ms). Además valida la máscara optimizada contra el oráculo de referencia celda por celda: exige **0 discrepancias** (bit-idéntica) y escribe el resultado en `bench/bench-replay.json` (no versionado).
 
 El motor usa una ruta optimizada (índice lineal del DDA sin recalcular la celda, distancia al centro ya calculada) que reproduce la aritmética del oráculo exactamente: mismas máscaras, mismas métricas, ~13× más rápido en el radio de estrés de 8 km. El oráculo original queda exportado como `TowerMaskOracle` como referencia de validación. La aproximación por barrido angular (más rápida, pero con ~1,4–1,8 % de celdas sobre-visibles) **no** se adoptó por defecto: cambiaría resultados analíticos y requiere aprobación explícita.
+
+### 8.7 Paquete de base de datos para otra CPU
+
+El esquema y PostGIS los crea `pnpm db:up`; los **datos** (lugares y escenarios) se mueven como volcado lógico:
+
+```powershell
+# En la máquina de origen: genera dist/ojo-del-valle.dump
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-db.ps1
+
+# En la CPU de destino, con PostGIS ya levantado: restaura solo si la base está vacía
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/import-db.ps1
+```
+
+El volcado incluye `categories`, `places`, `place_seed_registry`, `scenarios` y `scenario_towers`. La restauración se niega a pisar una base con lugares; `-Force` la reemplaza a propósito. `dist/` no se versiona: copiar el `.dump` junto con `data/processed/` dentro del paquete.
 
 ---
 

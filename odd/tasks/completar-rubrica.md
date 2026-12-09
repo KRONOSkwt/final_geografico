@@ -19,12 +19,12 @@ S6. (Objective only, not executed) Manual acceptance evidence. Objective: produc
 
 ## Tasks
 
-- T1 [S1] README team names — inline — done (header now lists both names)
-- T2 [S2] marker float + selected pulse ring, pure animation helpers with tests — inline — done; RED observed, then 3 new tests green
-- T3 [S3] place-pick mode on the 2D map with store tests — inline — done; RED observed, then 4 new tests green
-- T4 [S4] PostGIS export/restore scripts and README instructions; Risk item 5 (delivery/packaging) — inline — done; verified against the live container (dump lists categories, places, place_seed_registry, scenarios, scenario_towers with data; the guard refused with 18 places)
-- T5 [S5] defense video script document — inline — done (`odd/tasks/guion-video-defensa.md`)
-- T6 [S6] objective recorded only (this document) — inline — done
+- T1 [S1] README team names — inline — done (8380b3d)
+- T2 [S2] marker float + selected pulse ring, pure animation helpers with tests — inline — done (ddcb60e); RED observed, then 3 new tests green
+- T3 [S3] place-pick mode on the 2D map with store tests — inline — done (e74faf4); RED observed, then 4 new tests green
+- T4 [S4] PostGIS export/restore scripts and README instructions; Risk item 5 (delivery/packaging) — inline — done (88bcaa1); verified against the live container (dump lists categories, places, place_seed_registry, scenarios, scenario_towers with data; the guard refused with 18 places)
+- T5 [S5] defense video script document — inline — done (0356a4f) (`odd/tasks/guion-video-defensa.md`)
+- T6 [S6] objective recorded only (this document) — inline — done (0356a4f)
 
 Route declaration: every task is inline. No writer trigger fires: parallel writers in one worktree are not allowed and the context backstop is not reached. T4 names Risk item 5, so it gets an independent verifier after its own checks.
 

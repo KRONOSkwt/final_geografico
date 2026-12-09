@@ -4,7 +4,7 @@
  * cards, counts and filters because everything reloads from PostGIS.
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPlace, fetchCategories, fetchPlaces, updatePlace, type Place } from '../api/client'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { playFeedback } from '../sound/feedback'
@@ -34,9 +34,23 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   const mask = useAppStore((state) => state.coverage.mask)
   const status = useAppStore((state) => state.coverage.status)
   const muted = useAppStore((state) => state.muted)
+  const placePick = useAppStore((state) => state.placePick)
+  const placeDraft = useAppStore((state) => state.placeDraft)
+  const startPlacePick = useAppStore((state) => state.startPlacePick)
+  const cancelPlacePick = useAppStore((state) => state.cancelPlacePick)
+  const clearPlaceDraft = useAppStore((state) => state.clearPlaceDraft)
 
   const [form, setForm] = useState<FormState | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  // A 2D map click while "New place" is active fills the form coordinates.
+  useEffect(() => {
+    if (!placeDraft) return
+    if (form?.mode === 'new') {
+      setForm({ ...form, lon: placeDraft.lon.toFixed(6), lat: placeDraft.lat.toFixed(6) })
+    }
+    clearPlaceDraft()
+  }, [placeDraft, form, clearPlaceDraft])
 
   const filtered = places.filter(
     (place) =>
@@ -79,6 +93,7 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
 
   const startNew = () => {
     setError(null)
+    startPlacePick()
     const bounds = generation.spatialConfig.bounds_wgs84
     const reference = selected ?? places[0]
     setForm({
@@ -117,6 +132,8 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
           lat,
         })
       }
+      cancelPlacePick()
+      clearPlaceDraft()
       setForm(null)
       await refresh()
     } catch (failure) {
@@ -214,6 +231,9 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
       {form && (
         <div className="mt-2 rounded border border-orange-700 p-2">
           <h3 className="text-xs font-medium text-orange-300">{form.mode === 'edit' ? 'Edit place' : 'New place'}</h3>
+          {form.mode === 'new' && placePick && (
+            <p className="text-xs text-slate-400">Click the 2D map to set the coordinates, or type them below.</p>
+          )}
           <div className="mt-1 flex flex-col gap-1.5">
             {field('Name', form.name, (value) => setForm({ ...form, name: value }))}
             <label className="flex flex-col gap-0.5 text-xs">
@@ -241,7 +261,14 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
               <button type="button" onClick={() => void submit()} className="rounded bg-orange-600 px-2 py-1 text-xs text-white hover:bg-orange-500">
                 Save
               </button>
-              <button type="button" onClick={() => setForm(null)} className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700">
+              <button
+                type="button"
+                onClick={() => {
+                  cancelPlacePick()
+                  setForm(null)
+                }}
+                className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700"
+              >
                 Cancel
               </button>
             </div>

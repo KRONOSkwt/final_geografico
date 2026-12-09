@@ -9,6 +9,7 @@ import { forwardUtm, inverseUtm } from '../geo/utm'
 import { newTower } from '../lib/towers'
 import { useAppStore } from '../store/useAppStore'
 import { renderCoverageImage } from './coverageImage'
+import { resolveClickIntent } from './clickIntent'
 
 export function Map2DView({ generation }: { generation: LoadedGeneration }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -23,14 +24,20 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
   const mask = useAppStore((state) => state.coverage.mask)
   const coverageVisible = useAppStore((state) => state.layers.coverage)
   const populationVisible = useAppStore((state) => state.layers.population)
+  const placePick = useAppStore((state) => state.placePick)
 
   // The click always sees the latest closure.
   clickHandler.current = (latlng) => {
     const { x, y } = forwardUtm(latlng.lng, latlng.lat)
-    if (!generation.grid.utmToCell(x, y)) return
     const state = useAppStore.getState()
+    const intent = resolveClickIntent(state.placePick, latlng.lng, latlng.lat, x, y)
+    if (intent.kind === 'place') {
+      state.pickPlace(intent.lon, intent.lat)
+      return
+    }
+    if (!generation.grid.utmToCell(intent.utmX, intent.utmY)) return
     const current = state.towers.find((entry) => entry.id === state.activeTowerId) ?? state.towers[0]
-    const tower = current ? { ...current, utm_x: x, utm_y: y } : newTower('tower-1', x, y)
+    const tower = current ? { ...current, utm_x: intent.utmX, utm_y: intent.utmY } : newTower('tower-1', intent.utmX, intent.utmY)
     state.upsertTower(tower)
     void requestCoverage(useAppStore.getState().towers, state.curvature)
   }
@@ -177,7 +184,11 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
 
   return (
     <div className="relative h-full w-full">
-      <div ref={containerRef} className="h-full w-full bg-slate-900" aria-label="2D map" />
+      <div
+        ref={containerRef}
+        className={`h-full w-full bg-slate-900 ${placePick ? 'cursor-crosshair' : ''}`}
+        aria-label="2D map"
+      />
       {cursor && (
         <div className="pointer-events-none absolute bottom-2 left-2 z-10 rounded bg-slate-950/80 px-2 py-1 font-mono text-xs text-slate-200">
           {cursor.lat.toFixed(5)}, {cursor.lon.toFixed(5)}

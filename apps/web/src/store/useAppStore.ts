@@ -67,6 +67,14 @@ export type AppState = {
   setFocusTarget: (target: FocusTarget | null) => void
   activeTowerId: string | null
   setActiveTower: (id: string | null) => void
+  /** True while a 2D map click should register a new place instead of moving a tower. */
+  placePick: boolean
+  startPlacePick: () => void
+  cancelPlacePick: () => void
+  /** Coordinates captured by the next 2D click, consumed by the place form. */
+  placeDraft: { lon: number; lat: number } | null
+  pickPlace: (lon: number, lat: number) => void
+  clearPlaceDraft: () => void
   activeCategories: Record<string, boolean>
   toggleCategory: (slug: string) => void
   panelsCollapsed: boolean
@@ -151,6 +159,12 @@ export const useAppStore = create<AppState>((set) => ({
   setFocusTarget: (focusTarget) => set({ focusTarget }),
   activeTowerId: null,
   setActiveTower: (activeTowerId) => set({ activeTowerId }),
+  placePick: false,
+  startPlacePick: () => set({ placePick: true }),
+  cancelPlacePick: () => set({ placePick: false }),
+  placeDraft: null,
+  pickPlace: (lon, lat) => set({ placePick: false, placeDraft: { lon, lat } }),
+  clearPlaceDraft: () => set({ placeDraft: null }),
   activeCategories: {},
   toggleCategory: (slug) =>
     set((state) => ({

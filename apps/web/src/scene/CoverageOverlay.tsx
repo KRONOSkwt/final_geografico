@@ -76,7 +76,7 @@ export function CoverageOverlay({
         fragmentShader,
         transparent: true,
         depthWrite: false,
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
       }),
     [texture, opacity],
   )

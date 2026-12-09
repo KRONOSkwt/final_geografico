@@ -70,6 +70,14 @@ export function parseBui1(buffer: ArrayBuffer): Bui1Mesh {
   return { vertexCount, indexCount, buildingCount, positions, normals, uvGrid, indices }
 }
 
+/**
+ * Triangle count of a BUI1 mesh. The header stores index VALUES, and
+ * building_triangle_ids.bin carries one uint32 per TRIANGLE.
+ */
+export function triangleCount(mesh: Bui1Mesh): number {
+  return mesh.indexCount / 3
+}
+
 /** Parses building_triangle_ids.bin (uint32 per triangle, in BUI1 order). */
 export function parseTriangleIds(buffer: ArrayBuffer, expectedCount: number): Uint32Array {
   if (buffer.byteLength !== expectedCount * 4) {

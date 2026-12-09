@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { fetchAsset, fetchBootstrap } from '../api/client'
-import { parseBui1, parseFloat32Grid, parseTriangleIds, type Bui1Mesh } from '../geo/binary'
+import { parseBui1, parseFloat32Grid, parseTriangleIds, triangleCount, type Bui1Mesh } from '../geo/binary'
 import { GridTransform, type SpatialConfig } from '../geo/grid'
 
 export type LoadedGeneration = {
@@ -37,7 +37,7 @@ export function useGeneration(): GenerationState {
       ])
       const dem = parseFloat32Grid(demRaw, grid.cellCount, 'dem.bin')
       const bui1 = parseBui1(bui1Raw)
-      const triangleIds = parseTriangleIds(triangleRaw, bui1.indexCount)
+      const triangleIds = parseTriangleIds(triangleRaw, triangleCount(bui1))
       if (!alive) return
       setState({
         kind: 'ready',

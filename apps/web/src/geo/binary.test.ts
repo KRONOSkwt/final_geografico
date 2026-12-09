@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseBui1, parseFloat32Grid, parseTriangleIds } from './binary'
+import { parseBui1, parseFloat32Grid, parseTriangleIds, triangleCount } from './binary'
 
 type Bui1Parts = {
   positions: number[]
@@ -66,6 +66,17 @@ describe('parseFloat32Grid', () => {
     expect(Array.from(parseFloat32Grid(valid, 4, 'dem.bin'))).toEqual([1, 2, 3, 4])
     expect(() => parseFloat32Grid(valid, 5, 'dem.bin')).toThrow(/expected 20 bytes/)
     expect(() => parseFloat32Grid(new Float32Array([1, Number.NaN]).buffer, 2, 'dem.bin')).toThrow(/non-finite/)
+  })
+})
+
+describe('triangleCount', () => {
+  it('converts header index values to triangles for the triangle-id file', () => {
+    // 6 index values describe 2 triangles; building_triangle_ids.bin has one id per triangle.
+    const mesh = parseBui1(buildBui1(validParts))
+    expect(mesh.indexCount).toBe(6)
+    expect(triangleCount(mesh)).toBe(2)
+    expect(Array.from(parseTriangleIds(new Uint32Array([1, 2]).buffer, triangleCount(mesh)))).toEqual([1, 2])
+    expect(() => parseTriangleIds(new Uint32Array([1, 2]).buffer, mesh.indexCount)).toThrow()
   })
 })
 

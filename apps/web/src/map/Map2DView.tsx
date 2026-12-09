@@ -21,6 +21,7 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
   const towers = useAppStore((state) => state.towers)
   const mask = useAppStore((state) => state.coverage.mask)
   const coverageVisible = useAppStore((state) => state.layers.coverage)
+  const populationVisible = useAppStore((state) => state.layers.population)
 
   // The click always sees the latest closure.
   clickHandler.current = (latlng) => {
@@ -93,6 +94,35 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
       hydrography?.remove()
     }
   }, [])
+
+  // Population layer (toggled independently).
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !populationVisible) return
+    const controller = new AbortController()
+    let layer: L.GeoJSON | null = null
+    fetch('/api/assets/population_grid.geojson', { signal: controller.signal })
+      .then((response) => response.json())
+      .then((data) => {
+        if (controller.signal.aborted) return
+        layer = L.geoJSON(data, {
+          style: (feature) => {
+            const population = Number((feature?.properties as { population?: unknown } | null)?.population ?? 0)
+            return {
+              color: 'transparent',
+              weight: 0,
+              fillColor: '#f4a261',
+              fillOpacity: Math.min(0.65, 0.15 + population / 2000),
+            }
+          },
+        }).addTo(map)
+      })
+      .catch(() => {})
+    return () => {
+      controller.abort()
+      layer?.remove()
+    }
+  }, [populationVisible])
 
   // Places from the API only.
   useEffect(() => {

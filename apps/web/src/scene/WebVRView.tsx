@@ -3,6 +3,7 @@
 import { Canvas } from '@react-three/fiber'
 import { XR, createXRStore } from '@react-three/xr'
 import { Suspense, useMemo } from 'react'
+import SunCalc from 'suncalc'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { useAppStore } from '../store/useAppStore'
 import { BuildingsBatchMesh } from './BuildingsBatchMesh'
@@ -22,7 +23,26 @@ export function WebVRView({ generation }: { generation: LoadedGeneration }) {
   const coverageVisible = useAppStore((state) => state.layers.coverage)
   const towers = useAppStore((state) => state.towers)
   const places = useAppStore((state) => state.places)
+  const solarMinutes = useAppStore((state) => state.solarMinutes)
+  const coverageOpacity = useAppStore((state) => state.coverageOpacity)
   const selection = useBuildingSelection(generation)
+
+  // Solar light for Tarija at the selected solar hour (fixed reference date).
+  const sun = useMemo(() => {
+    const reference = generation.spatialConfig.solar_reference ?? { lat: -21.5339, lon: -64.7343 }
+    const date = new Date(Date.UTC(2026, 11, 8))
+    date.setUTCMinutes(solarMinutes)
+    const { azimuth, altitude } = SunCalc.getPosition(date, reference.lat, reference.lon)
+    const horizontal = Math.cos(altitude)
+    return {
+      position: [
+        Math.sin(azimuth) * horizontal * 8000,
+        Math.max(Math.sin(altitude), 0.08) * 8000,
+        Math.cos(azimuth) * horizontal * 8000,
+      ] as [number, number, number],
+      intensity: Math.max(0.15, Math.min(2.2, Math.sin(altitude) * 2.4)),
+    }
+  }, [solarMinutes, generation.spatialConfig])
 
   return (
     <div className="relative h-full w-full">
@@ -36,8 +56,8 @@ export function WebVRView({ generation }: { generation: LoadedGeneration }) {
       <Canvas shadows dpr={[1, 2]} camera={{ position: [6000, 5200, 9000], fov: 55, near: 1, far: 60000 }}>
         <XR store={xrStore}>
           <color attach="background" args={['#0b1220']} />
-          <ambientLight intensity={0.75} />
-          <directionalLight position={[3000, 8000, -4000]} intensity={2.2} castShadow />
+          <ambientLight intensity={0.5} />
+          <directionalLight position={sun.position} intensity={sun.intensity} castShadow />
           <CameraRig generation={generation} />
           <Suspense fallback={null}>
             <TerrainMesh geometryData={terrain} />
@@ -47,7 +67,7 @@ export function WebVRView({ generation }: { generation: LoadedGeneration }) {
                 <meshStandardMaterial color="#f97316" emissive="#f97316" emissiveIntensity={0.9} transparent opacity={0.85} depthTest={false} />
               </mesh>
             )}
-            <CoverageOverlay geometryData={terrain} mask={mask} grid={generation.grid} visible={coverageVisible} />
+            <CoverageOverlay geometryData={terrain} mask={mask} grid={generation.grid} visible={coverageVisible} opacity={coverageOpacity} />
             {towers.map((tower) => (
               <TowerMarker key={tower.id} tower={tower} grid={generation.grid} dem={generation.dem} />
             ))}

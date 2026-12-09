@@ -1,33 +1,46 @@
 /**
- * Places list, filter and ficha with coverage.
- * Ficha coverage rules (docs/02 section 6.1): a positive byte is covered, a valid
- * zero is a blind zone, pending while computing, unavailable outside the DEM.
+ * Places: category menu with counters and independent activation, search, full
+ * card with coverage, and edit/new forms through the API. F5 keeps the same
+ * cards, counts and filters because everything reloads from PostGIS.
  */
 
-import type { Place } from '../api/client'
+import { useState } from 'react'
+import { createPlace, fetchCategories, fetchPlaces, updatePlace, type Place } from '../api/client'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { playFeedback } from '../sound/feedback'
 import { useAppStore } from '../store/useAppStore'
 
+type FormState = {
+  mode: 'new' | 'edit'
+  name: string
+  category_id: number
+  description: string
+  useful_data: string
+  lon: string
+  lat: string
+}
+
 export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   const places = useAppStore((state) => state.places)
   const categories = useAppStore((state) => state.categories)
+  const setPlaces = useAppStore((state) => state.setPlaces)
+  const setCategories = useAppStore((state) => state.setCategories)
   const search = useAppStore((state) => state.search)
   const setSearch = useAppStore((state) => state.setSearch)
-  const categoryFilter = useAppStore((state) => state.categoryFilter)
-  const setCategoryFilter = useAppStore((state) => state.setCategoryFilter)
+  const activeCategories = useAppStore((state) => state.activeCategories)
+  const toggleCategory = useAppStore((state) => state.toggleCategory)
   const selectedPlaceId = useAppStore((state) => state.selectedPlaceId)
   const selectPlace = useAppStore((state) => state.selectPlace)
   const mask = useAppStore((state) => state.coverage.mask)
   const status = useAppStore((state) => state.coverage.status)
-  const setView = useAppStore((state) => state.setView)
-  const setCameraMode = useAppStore((state) => state.setCameraMode)
-  const setFocusTarget = useAppStore((state) => state.setFocusTarget)
   const muted = useAppStore((state) => state.muted)
+
+  const [form, setForm] = useState<FormState | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const filtered = places.filter(
     (place) =>
-      (!categoryFilter || place.category_slug === categoryFilter) &&
+      activeCategories[place.category_slug] !== false &&
       (!search || place.name.toLowerCase().includes(search.toLowerCase())),
   )
   const selected = places.find((place) => place.id === selectedPlaceId) ?? null
@@ -35,14 +48,98 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   const coverageLabel = (place: Place): string => {
     if (!mask) return status === 'pending' ? 'Coverage pending' : 'Coverage unavailable'
     const cell = generation.grid.utmToCell(place.utm_x, place.utm_y)
-    if (!cell) return 'Coverage unavailable (outside the DEM)'
+    // Outside the DEM the place stays consultable and is never called blind.
+    if (!cell) return 'Outside the DEM (coverage unavailable)'
     const level = mask[generation.grid.cellToIndex(cell.row, cell.col)]
     return level > 0 ? `Covered by ${level} tower(s)` : 'Blind zone'
   }
 
+  const refresh = async () => {
+    try {
+      const [nextCategories, nextPlaces] = await Promise.all([fetchCategories(), fetchPlaces()])
+      setCategories(nextCategories)
+      setPlaces(nextPlaces)
+    } catch {
+      // The next write retries.
+    }
+  }
+
+  const startEdit = (place: Place) => {
+    setError(null)
+    setForm({
+      mode: 'edit',
+      name: place.name,
+      category_id: place.category_id,
+      description: place.description,
+      useful_data: place.useful_data,
+      lon: place.lon.toFixed(6),
+      lat: place.lat.toFixed(6),
+    })
+  }
+
+  const startNew = () => {
+    setError(null)
+    const bounds = generation.spatialConfig.bounds_wgs84
+    const reference = selected ?? places[0]
+    setForm({
+      mode: 'new',
+      name: '',
+      category_id: categories[0]?.id ?? 1,
+      description: '',
+      useful_data: '',
+      lon: (reference?.lon ?? (bounds[0] + bounds[2]) / 2).toFixed(6),
+      lat: (reference?.lat ?? (bounds[1] + bounds[3]) / 2).toFixed(6),
+    })
+  }
+
+  const submit = async () => {
+    if (!form) return
+    setError(null)
+    const lon = Number(form.lon)
+    const lat = Number(form.lat)
+    try {
+      if (form.mode === 'edit' && selected) {
+        await updatePlace(selected.id, {
+          name: form.name,
+          category_id: form.category_id,
+          description: form.description,
+          useful_data: form.useful_data,
+          lon,
+          lat,
+        })
+      } else {
+        await createPlace({
+          name: form.name,
+          category_id: form.category_id,
+          description: form.description,
+          useful_data: form.useful_data,
+          lon,
+          lat,
+        })
+      }
+      setForm(null)
+      await refresh()
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Could not save the place.')
+    }
+  }
+
+  const field = (label: string, value: string, onChange: (value: string) => void) => (
+    <label className="flex flex-col gap-0.5 text-xs">
+      <span className="text-slate-400">{label}</span>
+      <input value={value} onChange={(event) => onChange(event.target.value)} className="rounded border border-slate-700 bg-slate-900 px-1.5 py-1" />
+    </label>
+  )
+
   return (
     <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Places">
-      <h2 className="font-medium">Places</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-medium">Places</h2>
+        <button type="button" onClick={startNew} className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700">
+          + New place
+        </button>
+      </div>
+
       <input
         type="search"
         value={search}
@@ -50,18 +147,23 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
         placeholder="Search places"
         className="mt-2 w-full rounded border border-slate-700 bg-slate-900 px-2 py-1"
       />
-      <select
-        value={categoryFilter ?? ''}
-        onChange={(event) => setCategoryFilter(event.target.value || null)}
-        className="mt-2 w-full rounded border border-slate-700 bg-slate-900 px-2 py-1"
-      >
-        <option value="">All categories ({places.length})</option>
+
+      <ul className="mt-2 text-xs">
         {categories.map((category) => (
-          <option key={category.id} value={category.slug}>
-            {category.name} ({category.place_count})
-          </option>
+          <li key={category.id}>
+            <label className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 hover:bg-slate-800">
+              <input
+                type="checkbox"
+                checked={activeCategories[category.slug] !== false}
+                onChange={() => toggleCategory(category.slug)}
+              />
+              <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: category.color_hex }} />
+              <span className="flex-1 truncate">{category.name}</span>
+              <span className="text-slate-400">{category.place_count}</span>
+            </label>
+          </li>
         ))}
-      </select>
+      </ul>
 
       <ul className="mt-2 max-h-48 overflow-y-auto">
         {filtered.map((place) => (
@@ -84,46 +186,102 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
 
       {selected && (
         <article className="mt-2 rounded border border-slate-700 p-2">
-          <h3 className="font-medium" style={{ color: selected.color_hex }}>
-            {selected.name}
-          </h3>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-medium" style={{ color: selected.color_hex }}>
+              {selected.name}
+            </h3>
+            <button type="button" onClick={() => startEdit(selected)} className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700">
+              Edit
+            </button>
+          </div>
           <p className="text-xs text-slate-400">{selected.category_name}</p>
           <p className="mt-1">{selected.description}</p>
           <p className="mt-1 text-xs text-slate-300">{selected.useful_data}</p>
           <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-xs">
+            <dt className="text-slate-400">Coordinates</dt>
+            <dd className="font-mono">{selected.lat.toFixed(5)}, {selected.lon.toFixed(5)}</dd>
             <dt className="text-slate-400">Elevation</dt>
             <dd>{selected.elev_msnm.toFixed(1)} m</dd>
             <dt className="text-slate-400">Coverage</dt>
             <dd>{coverageLabel(selected)}</dd>
           </dl>
           <div className="mt-2 flex flex-wrap gap-1 text-xs">
-            <button type="button" onClick={() => setView('vr')} className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700">
-              View in VR
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setView('vr')
-                setFocusTarget({ utm_x: selected.utm_x, utm_y: selected.utm_y, mode: 'explore' })
-              }}
-              className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
-            >
-              Explore in VR
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setView('vr')
-                setCameraMode('street')
-                setFocusTarget({ utm_x: selected.utm_x, utm_y: selected.utm_y, mode: 'teleport' })
-              }}
-              className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
-            >
-              Teleport here (1:1)
-            </button>
+            <PlaceVRButtons place={selected} />
           </div>
         </article>
       )}
+
+      {form && (
+        <div className="mt-2 rounded border border-orange-700 p-2">
+          <h3 className="text-xs font-medium text-orange-300">{form.mode === 'edit' ? 'Edit place' : 'New place'}</h3>
+          <div className="mt-1 flex flex-col gap-1.5">
+            {field('Name', form.name, (value) => setForm({ ...form, name: value }))}
+            <label className="flex flex-col gap-0.5 text-xs">
+              <span className="text-slate-400">Category</span>
+              <select
+                value={form.category_id}
+                onChange={(event) => setForm({ ...form, category_id: Number(event.target.value) })}
+                className="rounded border border-slate-700 bg-slate-900 px-1.5 py-1"
+              >
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {field('Description', form.description, (value) => setForm({ ...form, description: value }))}
+            {field('Useful data', form.useful_data, (value) => setForm({ ...form, useful_data: value }))}
+            <div className="grid grid-cols-2 gap-1.5">
+              {field('Longitude', form.lon, (value) => setForm({ ...form, lon: value }))}
+              {field('Latitude', form.lat, (value) => setForm({ ...form, lat: value }))}
+            </div>
+            {error && <p className="text-xs text-red-400">{error}</p>}
+            <div className="flex gap-1">
+              <button type="button" onClick={() => void submit()} className="rounded bg-orange-600 px-2 py-1 text-xs text-white hover:bg-orange-500">
+                Save
+              </button>
+              <button type="button" onClick={() => setForm(null)} className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
+  )
+}
+
+function PlaceVRButtons({ place }: { place: Place }) {
+  const setView = useAppStore((state) => state.setView)
+  const setCameraMode = useAppStore((state) => state.setCameraMode)
+  const setFocusTarget = useAppStore((state) => state.setFocusTarget)
+  return (
+    <>
+      <button type="button" onClick={() => setView('vr')} className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700">
+        View in VR
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setView('vr')
+          setFocusTarget({ utm_x: place.utm_x, utm_y: place.utm_y, mode: 'explore' })
+        }}
+        className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
+      >
+        Explore in VR
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setView('vr')
+          setCameraMode('street')
+          setFocusTarget({ utm_x: place.utm_x, utm_y: place.utm_y, mode: 'teleport' })
+        }}
+        className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
+      >
+        Teleport here (1:1)
+      </button>
+    </>
   )
 }

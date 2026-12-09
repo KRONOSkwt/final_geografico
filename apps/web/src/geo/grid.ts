@@ -17,6 +17,7 @@ export type SpatialConfig = {
   origin_utm_y: number
   z_base_msnm: number
   bounds_wgs84: [number, number, number, number]
+  solar_reference?: { lat: number; lon: number }
 }
 
 function isFiniteNumber(value: unknown): value is number {

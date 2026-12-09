@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { useCoverageRequest } from '../hooks/useCoverageRequest'
 import { forwardUtm, inverseUtm } from '../geo/utm'
+import { newTower } from '../lib/towers'
 import { useAppStore } from '../store/useAppStore'
 import { renderCoverageImage } from './coverageImage'
 
@@ -28,10 +29,8 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
     const { x, y } = forwardUtm(latlng.lng, latlng.lat)
     if (!generation.grid.utmToCell(x, y)) return
     const state = useAppStore.getState()
-    const current = state.towers[0]
-    const tower = current
-      ? { ...current, utm_x: x, utm_y: y }
-      : { id: 'tower-1', name: 'Torre', utm_x: x, utm_y: y, height_mast_m: 30, radius_max_m: 3500, height_rx_m: 2, active: true }
+    const current = state.towers.find((entry) => entry.id === state.activeTowerId) ?? state.towers[0]
+    const tower = current ? { ...current, utm_x: x, utm_y: y } : newTower('tower-1', x, y)
     state.upsertTower(tower)
     void requestCoverage(useAppStore.getState().towers, state.curvature)
   }

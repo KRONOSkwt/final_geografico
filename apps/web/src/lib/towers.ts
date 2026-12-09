@@ -11,7 +11,7 @@ export function newTower(id: string, utmX: number, utmY: number, name = 'Torre')
     utm_x: utmX,
     utm_y: utmY,
     height_mast_m: 30,
-    radius_max_m: 3500,
+    radius_max_m: 1500,
     height_rx_m: 2,
     active: true,
   }

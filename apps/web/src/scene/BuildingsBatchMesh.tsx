@@ -16,7 +16,7 @@ export function BuildingsBatchMesh({ mesh, onClick }: { mesh: Bui1Mesh; onClick?
   }, [mesh])
 
   return (
-    <mesh geometry={geometry} castShadow receiveShadow onClick={onClick}>
+    <mesh geometry={geometry} onClick={onClick}>
       <meshStandardMaterial color="#cbd5e1" roughness={0.82} metalness={0.02} />
     </mesh>
   )

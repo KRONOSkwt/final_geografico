@@ -74,7 +74,7 @@ export function App() {
       utm_x: x,
       utm_y: y,
       height_mast_m: 30,
-      radius_max_m: 3500,
+      radius_max_m: 1500,
       height_rx_m: 2,
       active: true,
     })

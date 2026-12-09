@@ -23,7 +23,7 @@ function localOf(originX: number, originY: number, utmX: number, utmY: number): 
 }
 
 export function CameraRig({ generation }: { generation: LoadedGeneration }) {
-  const { camera, gl } = useThree()
+  const { camera, gl, invalidate } = useThree()
   const cameraMode = useAppStore((state) => state.cameraMode)
   const focusTarget = useAppStore((state) => state.focusTarget)
   const setFocusTarget = useAppStore((state) => state.setFocusTarget)
@@ -63,7 +63,8 @@ export function CameraRig({ generation }: { generation: LoadedGeneration }) {
         camera.lookAt(0, eye, 0)
       }
     }
-  }, [cameraMode, camera, generation])
+    invalidate()
+  }, [cameraMode, camera, generation, invalidate])
 
   // Place actions: explore / teleport arrive as a focus target.
   useEffect(() => {
@@ -74,8 +75,9 @@ export function CameraRig({ generation }: { generation: LoadedGeneration }) {
       camera.position.set(local.x, eye, local.z)
       camera.lookAt(0, eye, 0)
     }
+    invalidate()
     setFocusTarget(null)
-  }, [focusTarget, camera, generation, setFocusTarget])
+  }, [focusTarget, camera, generation, setFocusTarget, invalidate])
 
   useFrame((_, delta) => {
     if (useAppStore.getState().cameraMode !== 'street') return
@@ -119,7 +121,16 @@ export function CameraRig({ generation }: { generation: LoadedGeneration }) {
 
   return (
     <>
-      {cameraMode === 'orbit' && <OrbitControls makeDefault target={[0, 0, 0]} maxDistance={30000} />}
+      {cameraMode === 'orbit' && (
+        <OrbitControls
+          makeDefault
+          target={[0, 0, 0]}
+          maxDistance={30000}
+          // Keep the camera above the horizon plane so the map is never seen
+          // from underneath (polar > 90° would put the camera below the target).
+          maxPolarAngle={Math.PI / 2 - 0.05}
+        />
+      )}
       {cameraMode === 'street' && <PointerLockControls />}
     </>
   )

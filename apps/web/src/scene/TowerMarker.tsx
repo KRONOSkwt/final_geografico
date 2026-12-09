@@ -13,7 +13,7 @@ export function TowerMarker({ tower, grid, dem }: { tower: TowerInput; grid: Gri
 
   return (
     <group position={[local.x, local.y, local.z]}>
-      <mesh position={[0, tower.height_mast_m / 2, 0]} castShadow>
+      <mesh position={[0, tower.height_mast_m / 2, 0]}>
         <cylinderGeometry args={[4, 6, tower.height_mast_m, 8]} />
         <meshStandardMaterial color="#f97316" roughness={0.6} />
       </mesh>

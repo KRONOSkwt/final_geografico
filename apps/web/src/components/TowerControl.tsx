@@ -3,9 +3,11 @@
  * latest-request-wins; zero active towers is a valid state.
  */
 
+import { useEffect, useState } from 'react'
 import type { TowerInput } from '../api/client'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { useCoverageRequest } from '../hooks/useCoverageRequest'
+import { forwardUtm, inverseUtm } from '../geo/utm'
 import { MAX_TOWERS, activeTowers, addTower, newTower, nextTowerID, removeTower, upsertTower } from '../lib/towers'
 import { playFeedback } from '../sound/feedback'
 import { useAppStore } from '../store/useAppStore'
@@ -20,6 +22,16 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
   const setCurvature = useAppStore((state) => state.setCurvature)
   const requestCoverage = useCoverageRequest()
   const selected = towers.find((tower) => tower.id === activeTowerId) ?? towers[0] ?? null
+  const [latText, setLatText] = useState('')
+  const [lonText, setLonText] = useState('')
+
+  // Keep the coordinate inputs in sync when the tower moves by any other means.
+  useEffect(() => {
+    if (!selected) return
+    const { lat, lon } = inverseUtm(selected.utm_x, selected.utm_y)
+    setLatText(lat.toFixed(6))
+    setLonText(lon.toFixed(6))
+  }, [selected?.id, selected?.utm_x, selected?.utm_y])
 
   const apply = (next: TowerInput[]) => {
     useAppStore.setState({ towers: next })
@@ -28,6 +40,16 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
   }
 
   const update = (tower: TowerInput) => apply(upsertTower(towers, tower))
+
+  const commitCoords = () => {
+    if (!selected) return
+    const lat = Number(latText)
+    const lon = Number(lonText)
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
+    const { x, y } = forwardUtm(lon, lat)
+    if (!generation.grid.utmToCell(x, y)) return
+    update({ ...selected, utm_x: x, utm_y: y })
+  }
 
   const add = () => {
     const id = nextTowerID(towers)
@@ -139,6 +161,35 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
           <p className="font-mono text-[11px] text-slate-400">
             {selected.utm_x.toFixed(1)}, {selected.utm_y.toFixed(1)} UTM
           </p>
+          <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-1.5 text-xs">
+            <label className="flex flex-col gap-0.5">
+              <span className="text-slate-400">Lat</span>
+              <input
+                value={latText}
+                onChange={(event) => setLatText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') commitCoords()
+                }}
+                inputMode="decimal"
+                className="rounded border border-slate-700 bg-slate-900 px-1.5 py-1 font-mono"
+              />
+            </label>
+            <label className="flex flex-col gap-0.5">
+              <span className="text-slate-400">Lon</span>
+              <input
+                value={lonText}
+                onChange={(event) => setLonText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') commitCoords()
+                }}
+                inputMode="decimal"
+                className="rounded border border-slate-700 bg-slate-900 px-1.5 py-1 font-mono"
+              />
+            </label>
+            <button type="button" onClick={commitCoords} className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700">
+              Move
+            </button>
+          </div>
         </div>
       )}
 

@@ -25,8 +25,8 @@ export function TerrainMesh({ geometryData }: { geometryData: TerrainGeometryDat
   }, [basemap])
 
   return (
-    <mesh geometry={geometry} receiveShadow>
-      <meshStandardMaterial map={basemap} side={THREE.DoubleSide} roughness={0.95} metalness={0} />
+    <mesh geometry={geometry}>
+      <meshStandardMaterial map={basemap} side={THREE.FrontSide} roughness={0.95} metalness={0} />
     </mesh>
   )
 }

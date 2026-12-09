@@ -30,6 +30,21 @@ func TestRealGenerationViewshedAndProfile(t *testing.T) {
 		t.Fatalf("unexpected real generation: %dx%d dataset=%q", gen.Grid.Rows, gen.Grid.Cols, gen.DatasetID)
 	}
 
+	// The optimized path must be bit-identical to the oracle reference on the real
+	// DSM at a bounded radius (fast to evaluate here; the 8 km equality is checked
+	// by cmd/bench's -validate step).
+	oracle := TowerMaskOracle(context.Background(), gen.Grid, gen.DSM, 480, 480, 30, 2, 400, true)
+	fast := TowerMask(context.Background(), gen.Grid, gen.DSM, 480, 480, 30, 2, 400, true)
+	flips := 0
+	for i := range oracle {
+		if oracle[i] != fast[i] {
+			flips++
+		}
+	}
+	if flips != 0 {
+		t.Fatalf("optimized mask differs from the oracle in %d cells", flips)
+	}
+
 	// A bounded tower mask on the real DSM: fast, deterministic and non-trivial.
 	mask := TowerMask(context.Background(), gen.Grid, gen.DSM, 480, 480, 30, 2, 200, true)
 	if mask[gen.Grid.Index(480, 480)] != 1 {

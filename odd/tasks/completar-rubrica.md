@@ -23,6 +23,8 @@ S8. Opaque sidebar: the left panel column is fully opaque, not translucent. Verb
 
 S9. New-place map marker: after clicking the 2D map in "Nuevo lugar" mode, a pulsing marker stays at the picked point until the form closes, the coordinate fields flash briefly, and "Elegir otro punto" re-enables picking. Verbatim user request: "donde haga click para que se pongan las coordenadas (en la parte de nuevo lugar) estaria bien que deje alguna marca, algo bonito con alguna microinteraccion, un punto que tenga pulsaciones o algo por el estilo".
 
+S10. Focused new-place mode: while the new-place form is open (picking or with a picked point), the sidebar shows only that form, with a solid (non-translucent) background. Verbatim user request: "lo unico que me gustaria es que el formulario para poner todos los datos sea lo unico que salga en el sidebar luego de poner nuevo punto asi no hya informacion que no importa en ese momento y me pueda concentrar netamente en agregar el punto nuevo, tambien cuando entro en modo agregar nuevo lugar el sidebar de nuevo se vuelve translucido".
+
 ## Tasks
 
 - T1 [S1] README team names — inline — done (8380b3d)
@@ -33,7 +35,8 @@ S9. New-place map marker: after clicking the 2D map in "Nuevo lugar" mode, a pul
 - T6 [S6] objective recorded only (this document) — inline — done
 - T7 [S7] Spanish interface across every web panel, map and VR button, plus `lang="es"` and the comparison labels with their tests — inline — done (a07dd88)
 - T8 [S8] opaque sidebar (`bg-slate-950` on the aside) — inline — done (a07dd88)
-- T9 [S9] pulsing picked-point marker, field flash and re-pick button, with a store test for the preview lifecycle — inline — done (e70b696); RED observed, then 66/66 green (0356a4f)
+- T9 [S9] pulsing picked-point marker, field flash and re-pick button, with a store test for the preview lifecycle — inline — done (e70b696); RED observed, then 66/66 green
+- T10 [S10] sidebar focused on the new-place form (other panels hidden with CSS, never unmounted) and solid backgrounds — inline — done (see log L11) (0356a4f)
 
 Route declaration: every task is inline. No writer trigger fires: parallel writers in one worktree are not allowed and the context backstop is not reached. T4 names Risk item 5, so it gets an independent verifier after its own checks.
 
@@ -56,3 +59,7 @@ L7: The new-place-by-map-click flow (T3) was already committed in e74faf4; the r
 L8 (user, verbatim): "esta bien, pero tambien donde haga click para que se pongan las coordenadas (en la parte de nuevo lugar) estaria bien que deje alguna marca, algo bonito con alguna microinteraccion, un punto que tenga pulsaciones o algo por el estilo"
 
 L9: T9 test-first. RED: the new preview-lifecycle test failed (no `placePreview`). GREEN: `placePreview` survives the form consuming `placeDraft` and clears on cancel; the 2D map renders a Leaflet `divIcon` with CSS pulse rings (`place-pulse`) and a pop-in dot (`place-pop`); the coordinate inputs flash with an orange ring for 1.4 s; "Elegir otro punto" restarts picking. `pnpm typecheck` 0, `pnpm --filter web test` 66/66, web build OK.
+
+L10 (user, verbatim): "esta casi perfecto, lo unico que me gustaria es que el formulario para poner todos los datos sea lo unico que salga en el sidebar luego de poner nuevo punto asi no hya informacion que no importa en ese momento y me pueda concentrar netamente en agregar el punto nuevo, tambien cuando entro en modo agregar nuevo lugar el sidebar de nuevo se vuelve translucido"
+
+L11: T10 (commit 519a1fd). `placeFocused = placePick || placePreview !== null` derives the focused mode without new state. The other sidebar panels stay mounted inside a `hidden` wrapper (CSS `display: none`, not unmounted), so the open form keeps its local state, and `PlacesPanel` renders only the form while focused. The panel and form now carry solid backgrounds (`bg-slate-950` / `bg-slate-900`); no opacity or backdrop utility exists anywhere in the web source, so the perceived translucency is removed by the opaque focused card. UI-only change: no component-test infrastructure exists in the project, so it is covered by `pnpm typecheck` 0, `pnpm --filter web test` 66/66 and a successful web build; the store logic is unchanged.

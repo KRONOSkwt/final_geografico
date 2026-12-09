@@ -5,12 +5,19 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any
 import uuid
 
-from contracts import build_asset_record, validate_manifest_candidate, validate_processed_binaries, write_json_atomic
+from contracts import (
+    build_asset_record,
+    validate_manifest_candidate,
+    validate_manifest_candidate_demo,
+    validate_processed_binaries,
+    write_json_atomic,
+)
 from grid import GridSpec
 
 PUBLISHED_ASSETS = (
@@ -32,6 +39,7 @@ def build_manifest_candidate(
     dataset_id: str,
     *,
     vertical_datum: str = "EGM2008_msnm",
+    tier: str = "analytical",
 ) -> dict[str, Any]:
     """Read qualification inputs and hash all required assets without publishing."""
     dem_qual = json.loads((processed_dir / "dem_qualification.json").read_text(encoding="utf-8"))
@@ -47,6 +55,7 @@ def build_manifest_candidate(
         "dataset_id": dataset_id,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "vertical_datum": vertical_datum,
+        "tier": tier,
         "analytical_ready": bool(dem_qual.get("qualified") and pop_qual.get("analytical_ready")),
         "dem_qualification": dem_qual,
         "population_qualification": pop_qual,
@@ -70,6 +79,15 @@ def seed_sql_path_default() -> Path | None:
     """Locate `infra/seed_places.sql` relative to the repository root, if present."""
     candidate = Path(__file__).resolve().parents[2] / "infra" / "seed_places.sql"
     return candidate if candidate.is_file() else None
+
+
+def _clean(value: Any) -> Any:
+    """Return None for NaN values so Postgres stores NULL instead of 'nan'."""
+    if value is None:
+        return None
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    return value
 
 
 def load_postgis_transaction(
@@ -96,6 +114,8 @@ def load_postgis_transaction(
                 cell = grid.utm_to_cell(float(centroid.x), float(centroid.y)) or (0, 0)
                 wkt_geom = row.geometry.wkt
                 wkt_cent = centroid.wkt
+                levels_raw = _clean(getattr(row, "levels", None))
+                levels = int(levels_raw) if levels_raw is not None else None
                 cur.execute(
                     """
                     INSERT INTO buildings (
@@ -109,10 +129,10 @@ def load_postgis_transaction(
                     """,
                     (
                         int(row.id),
-                        getattr(row, "external_id", None),
-                        getattr(row, "name", None),
+                        _clean(getattr(row, "external_id", None)),
+                        _clean(getattr(row, "name", None)),
                         float(row.height_m),
-                        getattr(row, "levels", None),
+                        levels,
                         str(row.height_source),
                         float(row.area_m2),
                         int(cell[0]),
@@ -165,15 +185,19 @@ def main() -> None:
         ),
     )
     parser.add_argument("--dataset-id", default=f"tarija-{uuid.uuid4().hex[:12]}")
+    parser.add_argument("--tier", choices=["analytical", "demo"], default="analytical")
     args = parser.parse_args()
 
-    manifest = build_manifest_candidate(args.processed_dir, args.dataset_id)
-    validate_manifest_candidate(args.processed_dir, manifest)
+    manifest = build_manifest_candidate(args.processed_dir, args.dataset_id, tier=args.tier)
+    if args.tier == "demo":
+        validate_manifest_candidate_demo(args.processed_dir, manifest)
+    else:
+        validate_manifest_candidate(args.processed_dir, manifest)
     validate_processed_binaries(args.processed_dir)
     counts = load_postgis_transaction(args.raw_dir, args.processed_dir, args.database_url, args.dataset_id)
     # A failed file replacement cannot roll back the committed database transaction.
     write_json_atomic(args.processed_dir / "dataset_manifest.json", manifest)
-    print(json.dumps({"stage": "05_load_postgis", "dataset_id": manifest["dataset_id"], **counts}))
+    print(json.dumps({"stage": "05_load_postgis", "dataset_id": manifest["dataset_id"], "tier": args.tier, **counts}))
 
 
 if __name__ == "__main__":

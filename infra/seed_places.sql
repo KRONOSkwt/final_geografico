@@ -8,8 +8,9 @@
 -- applied place. Re-running this file never duplicates rows, never overwrites edits
 -- and never restores a place deleted through the API (see docs/02 §3.1.7).
 --
--- `elev_msnm` values are FABDEM V1.2 samples and remain provisional until the
--- Phase 1 qualification decision gate approves vertical thresholds.
+-- `elev_msnm` values are FABDEM V1.2 samples validated to DEMO grade against real
+-- published/OSM reference elevations (see data/processed/demo_qualification_report.json).
+-- This is NOT analytical qualification; the Phase 1 analytical gate remains open.
 --
 -- Safe to run with `psql -f` or inside an existing transaction: no BEGIN/COMMIT here.
 

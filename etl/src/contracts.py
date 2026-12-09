@@ -364,18 +364,8 @@ def validate_manifest(processed_dir: Path, manifest_path: Path | None = None) ->
     return validate_manifest_candidate(processed_dir, json.loads(mpath.read_text(encoding="utf-8")))
 
 
-def validate_manifest_candidate(processed_dir: Path, manifest: dict[str, Any]) -> dict[str, Any]:
-    """Apply the manifest contract to an in-memory payload and its on-disk assets."""
-    if not manifest.get("dataset_id"):
-        raise ContractError("Manifest missing non-empty dataset_id")
-    if not manifest.get("vertical_datum"):
-        raise ContractError("Manifest missing vertical_datum")
-
-    dem_qual = manifest.get("dem_qualification")
-    if not isinstance(dem_qual, dict) or not dem_qual.get("qualified"):
-        raise ContractError("Manifest DEM qualification missing or not qualified")
-
-    assets = manifest.get("assets")
+def _validate_manifest_assets(processed_dir: Path, assets: Any) -> None:
+    """Verify every declared manifest asset exists on disk with matching size and hash."""
     if not isinstance(assets, dict) or "spatial_config.json" not in assets:
         raise ContractError("Manifest assets must include spatial_config.json")
 
@@ -395,6 +385,48 @@ def validate_manifest_candidate(processed_dir: Path, manifest: dict[str, Any]) -
         if actual_hash != expected_hash:
             raise ContractError(f"Asset {name!r} sha256 mismatch: expected {expected_hash}, got {actual_hash}")
 
+
+def validate_manifest_candidate(processed_dir: Path, manifest: dict[str, Any]) -> dict[str, Any]:
+    """Apply the analytical manifest contract to an in-memory payload and its on-disk assets."""
+    if not manifest.get("dataset_id"):
+        raise ContractError("Manifest missing non-empty dataset_id")
+    if not manifest.get("vertical_datum"):
+        raise ContractError("Manifest missing vertical_datum")
+
+    dem_qual = manifest.get("dem_qualification")
+    if not isinstance(dem_qual, dict) or not dem_qual.get("qualified"):
+        raise ContractError("Manifest DEM qualification missing or not qualified")
+
+    _validate_manifest_assets(processed_dir, manifest.get("assets"))
+    return manifest
+
+
+def validate_manifest_candidate_demo(processed_dir: Path, manifest: dict[str, Any]) -> dict[str, Any]:
+    """Validate a DEMO-tier manifest; refuse any analytical qualification claim.
+
+    Stricter than the analytical path: a demo manifest MUST be explicitly unqualified
+    (``qualified: false``, ``tier: demo``, ``analytical_ready: false``). It can never
+    pass while claiming analytical readiness, so an unqualified DEM cannot be smuggled
+    into the analytical contract through the demo path.
+    """
+    if not manifest.get("dataset_id"):
+        raise ContractError("Manifest missing non-empty dataset_id")
+    if not manifest.get("vertical_datum"):
+        raise ContractError("Manifest missing vertical_datum")
+    if manifest.get("tier") != "demo":
+        raise ContractError("Demo manifest must set tier='demo'")
+    if manifest.get("analytical_ready") is not False:
+        raise ContractError("Demo manifest must set analytical_ready=false")
+
+    dem_qual = manifest.get("dem_qualification")
+    if not isinstance(dem_qual, dict):
+        raise ContractError("Demo manifest missing dem_qualification")
+    if dem_qual.get("qualified"):
+        raise ContractError("Demo manifest must NOT claim analytical DEM qualification")
+    if dem_qual.get("tier") != "demo":
+        raise ContractError("Demo dem_qualification must set tier='demo'")
+
+    _validate_manifest_assets(processed_dir, manifest.get("assets"))
     return manifest
 
 

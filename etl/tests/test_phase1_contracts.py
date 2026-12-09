@@ -343,5 +343,43 @@ class QualificationAndBundleTests(unittest.TestCase):
                 validate_processed_bundle(pdir)
 
 
+class DemoManifestContractTests(unittest.TestCase):
+    def _demo_manifest(self, pdir: Path, **overrides: object) -> dict:
+        write_json_atomic(pdir / "spatial_config.json", {"grid_rows": 1})
+        manifest = {
+            "dataset_id": "demo-001",
+            "vertical_datum": "EGM2008_msnm",
+            "tier": "demo",
+            "analytical_ready": False,
+            "dem_qualification": {"qualified": False, "tier": "demo"},
+            "assets": {"spatial_config.json": build_asset_record(pdir, "spatial_config.json")},
+        }
+        manifest.update(overrides)
+        return manifest
+
+    def test_demo_manifest_accepts_honest_demo_and_rejects_qualified_claims(self) -> None:
+        from contracts import validate_manifest_candidate_demo
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pdir = Path(tmp)
+            validate_manifest_candidate_demo(pdir, self._demo_manifest(pdir))
+
+            # A demo manifest must never claim analytical qualification.
+            with self.assertRaisesRegex(ContractError, "must NOT claim analytical DEM qualification"):
+                validate_manifest_candidate_demo(
+                    pdir, self._demo_manifest(pdir, dem_qualification={"qualified": True, "tier": "demo"})
+                )
+            with self.assertRaisesRegex(ContractError, "analytical_ready=false"):
+                validate_manifest_candidate_demo(pdir, self._demo_manifest(pdir, analytical_ready=True))
+            with self.assertRaisesRegex(ContractError, "tier='demo'"):
+                validate_manifest_candidate_demo(pdir, self._demo_manifest(pdir, tier="analytical"))
+
+            # The strict analytical path still refuses an unqualified demo manifest.
+            from contracts import validate_manifest_candidate
+
+            with self.assertRaisesRegex(ContractError, "missing or not qualified"):
+                validate_manifest_candidate(pdir, self._demo_manifest(pdir))
+
+
 if __name__ == "__main__":
     unittest.main()

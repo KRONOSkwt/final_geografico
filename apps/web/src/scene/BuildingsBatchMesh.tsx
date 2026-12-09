@@ -1,10 +1,11 @@
 /** One merged BUI1 BufferGeometry: a single draw call for the whole urban mesh. */
 
+import type { ThreeEvent } from '@react-three/fiber'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import type { Bui1Mesh } from '../geo/binary'
 
-export function BuildingsBatchMesh({ mesh }: { mesh: Bui1Mesh }) {
+export function BuildingsBatchMesh({ mesh, onClick }: { mesh: Bui1Mesh; onClick?: (event: ThreeEvent<MouseEvent>) => void }) {
   const geometry = useMemo(() => {
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3))
@@ -15,7 +16,7 @@ export function BuildingsBatchMesh({ mesh }: { mesh: Bui1Mesh }) {
   }, [mesh])
 
   return (
-    <mesh geometry={geometry} castShadow receiveShadow>
+    <mesh geometry={geometry} castShadow receiveShadow onClick={onClick}>
       <meshStandardMaterial color="#cbd5e1" roughness={0.82} metalness={0.02} />
     </mesh>
   )

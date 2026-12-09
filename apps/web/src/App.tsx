@@ -2,8 +2,10 @@
 
 import { Component, useEffect, type ReactNode } from 'react'
 import { fetchCategories, fetchPlaces } from './api/client'
+import { CameraPanel } from './components/CameraPanel'
 import { MetricsPanel } from './components/MetricsPanel'
 import { PlacesPanel } from './components/PlacesPanel'
+import { SelectedBuildingPanel } from './components/SelectedBuildingPanel'
 import { TowerControl } from './components/TowerControl'
 import { useCoverageRequest } from './hooks/useCoverageRequest'
 import { useGeneration } from './hooks/useGeneration'
@@ -85,8 +87,10 @@ export function App() {
 
       <div className="flex min-h-0 flex-1">
         <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-slate-800 p-3">
+          {generation.kind === 'ready' && <CameraPanel />}
           {generation.kind === 'ready' && <TowerControl generation={generation.generation} />}
           <MetricsPanel />
+          <SelectedBuildingPanel />
           {generation.kind === 'ready' && <PlacesPanel generation={generation.generation} />}
         </aside>
         <main className="min-w-0 flex-1">

@@ -35,8 +35,12 @@ CATEGORIES: tuple[tuple[str, str, str, str], ...] = (
 )
 
 ELEVATION_PROVISIONAL = "provisional_unqualified"
+ELEVATION_DEMO_QUALIFIED = "demo_qualified"
 ELEVATION_SOURCE_GRID = "fabdem_v1_2_canonical_grid"
 ELEVATION_SOURCE_RASTER = "fabdem_v1_2_source_raster"
+
+DEMO_QUALIFICATION_REPORT = "data/processed/demo_qualification_report.json"
+DEMO_REFERENCE_POINTS = "data/raw/qualification_reference_points.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -341,8 +345,24 @@ def _sql_number(value: float) -> str:
     return repr(float(value))
 
 
-def render_sql(rows: list[dict[str, Any]], *, generated_from: str) -> str:
+def render_sql(
+    rows: list[dict[str, Any]],
+    *,
+    generated_from: str,
+    elevation_status: str = ELEVATION_PROVISIONAL,
+) -> str:
     """Render the idempotent seed script."""
+    if elevation_status == ELEVATION_DEMO_QUALIFIED:
+        elev_comment = (
+            "-- `elev_msnm` values are FABDEM V1.2 samples validated to DEMO grade against real\n"
+            "-- published/OSM reference elevations (see data/processed/demo_qualification_report.json).\n"
+            "-- This is NOT analytical qualification; the Phase 1 analytical gate remains open."
+        )
+    else:
+        elev_comment = (
+            "-- `elev_msnm` values are FABDEM V1.2 samples and remain provisional until the\n"
+            "-- Phase 1 qualification decision gate approves vertical thresholds."
+        )
     category_rows = ",\n".join(
         f"    ({_sql_literal(slug)}, {_sql_literal(name)}, {_sql_literal(color)}, {_sql_literal(icon)})"
         for slug, name, color, icon in CATEGORIES
@@ -371,8 +391,7 @@ def render_sql(rows: list[dict[str, Any]], *, generated_from: str) -> str:
 -- applied place. Re-running this file never duplicates rows, never overwrites edits
 -- and never restores a place deleted through the API (see docs/02 §3.1.7).
 --
--- `elev_msnm` values are FABDEM V1.2 samples and remain provisional until the
--- Phase 1 qualification decision gate approves vertical thresholds.
+{elev_comment}
 --
 -- Safe to run with `psql -f` or inside an existing transaction: no BEGIN/COMMIT here.
 
@@ -430,9 +449,27 @@ $seed$;
 """
 
 
-def build(raw_dir: Path, out_sql: Path, out_evidence: Path) -> dict[str, Any]:
+def build(
+    raw_dir: Path,
+    out_sql: Path,
+    out_evidence: Path,
+    *,
+    elevation_status: str = ELEVATION_PROVISIONAL,
+) -> dict[str, Any]:
     """Resolve every seed place, sample elevations, and write the SQL and evidence files."""
     from pyproj import Transformer
+
+    if elevation_status == ELEVATION_DEMO_QUALIFIED:
+        elev_note = (
+            "FABDEM V1.2 sample, rounded to 0.1 m. Demo-qualified against real published/OSM "
+            "reference elevations (see data/processed/demo_qualification_report.json). "
+            "NOT analytical qualification; the Phase 1 analytical gate remains open."
+        )
+    else:
+        elev_note = (
+            "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 "
+            "qualification decision gate has not approved vertical thresholds."
+        )
 
     stage1 = importlib.import_module("01_fetch_dem")
     grid = stage1.compute_canonical_grid()
@@ -514,12 +551,9 @@ def build(raw_dir: Path, out_sql: Path, out_evidence: Path) -> dict[str, Any]:
                 "elevation": {
                     "value_msnm": elev_msnm,
                     "source": source,
-                    "status": ELEVATION_PROVISIONAL,
+                    "status": elevation_status,
                     "vertical_datum": "EGM2008 (EPSG:3855)",
-                    "note": (
-                        "FABDEM V1.2 sample, rounded to 0.1 m. Provisional: the Phase 1 "
-                        "qualification decision gate has not approved vertical thresholds."
-                    ),
+                    "note": elev_note,
                 },
                 "description": place.description,
                 "useful_data": place.useful_data,
@@ -535,6 +569,29 @@ def build(raw_dir: Path, out_sql: Path, out_evidence: Path) -> dict[str, Any]:
     if len(rows) < 15:
         raise ValueError(f"Seed has {len(rows)} places; the contract requires at least 15")
 
+    if elevation_status == ELEVATION_DEMO_QUALIFIED:
+        qualification_gate = {
+            "status": "analytical_pending_demo_passed",
+            "applies_to": "DEM vertical qualification thresholds and independent references",
+            "reference": "egm_lite_checklist.md line 12 (qualification_plan.json decision gate)",
+            "demo_tier": {
+                "status": "demo_plausibility_passed",
+                "report": DEMO_QUALIFICATION_REPORT,
+                "reference_points": DEMO_REFERENCE_POINTS,
+            },
+            "effect": (
+                "Seed elevations are demo_qualified for the university demo; analytical "
+                "qualification remains pending and the analytical gate is still open."
+            ),
+        }
+    else:
+        qualification_gate = {
+            "status": "pending_human_decision",
+            "applies_to": "DEM vertical qualification thresholds and independent references",
+            "reference": "egm_lite_checklist.md line 12 (qualification_plan.json decision gate)",
+            "effect": "Seed elevations are provisional until the gate is approved.",
+        }
+
     evidence = {
         "generated_by": "etl/src/build_seed_places.py",
         "source": "OpenStreetMap contributors",
@@ -549,19 +606,14 @@ def build(raw_dir: Path, out_sql: Path, out_evidence: Path) -> dict[str, Any]:
             "grid_cols": grid.grid_cols,
             "grid_rows": grid.grid_rows,
         },
-        "qualification_gate": {
-            "status": "pending_human_decision",
-            "applies_to": "DEM vertical qualification thresholds and independent references",
-            "reference": "egm_lite_checklist.md line 12 (qualification_plan.json decision gate)",
-            "effect": "Seed elevations are provisional until the gate is approved.",
-        },
+        "qualification_gate": qualification_gate,
         "place_count": len(rows),
         "category_counts": category_counts,
         "places": evidence_places,
     }
 
     out_sql.write_text(
-        render_sql(rows, generated_from="data/raw/seed_evidence snapshots"),
+        render_sql(rows, generated_from="data/raw/seed_evidence snapshots", elevation_status=elevation_status),
         encoding="utf-8",
     )
     out_evidence.parent.mkdir(parents=True, exist_ok=True)
@@ -579,8 +631,19 @@ def main() -> None:
     parser.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
     parser.add_argument("--out-sql", type=Path, default=Path("infra/seed_places.sql"))
     parser.add_argument("--out-evidence", type=Path, default=Path("infra/seed_places_evidence.json"))
+    parser.add_argument(
+        "--elevation-status",
+        choices=[ELEVATION_PROVISIONAL, ELEVATION_DEMO_QUALIFIED],
+        default=ELEVATION_PROVISIONAL,
+        help="Elevation qualification label written into the seed evidence and SQL comments.",
+    )
     args = parser.parse_args()
-    summary = build(args.raw_dir, args.out_sql, args.out_evidence)
+    summary = build(
+        args.raw_dir,
+        args.out_sql,
+        args.out_evidence,
+        elevation_status=args.elevation_status,
+    )
     print(json.dumps({"stage": "build_seed_places", **summary}, ensure_ascii=True))
 
 

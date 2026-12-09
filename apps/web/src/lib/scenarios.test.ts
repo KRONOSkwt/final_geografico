@@ -19,16 +19,16 @@ const base: ViewshedMetrics = {
 describe('compareMetrics', () => {
   it('reports both scenarios and the signed delta', () => {
     const rows = compareMetrics(base, { ...base, area_covered_km2: 12.5, buildings_covered: 90 })
-    const area = rows.find((row) => row.label === 'Area')!
+    const area = rows.find((row) => row.label === 'Área')!
     expect(area.a).toBe('10.000 km²')
     expect(area.b).toBe('12.500 km²')
     expect(area.delta).toBe('+2.500 km²')
-    const buildings = rows.find((row) => row.label === 'Buildings')!
+    const buildings = rows.find((row) => row.label === 'Edificios')!
     expect(buildings.delta).toBe('-10')
   })
 
   it('shows n/a for a null percentage', () => {
     const rows = compareMetrics({ ...base, coverage_pct: null }, base)
-    expect(rows.find((row) => row.label === 'Coverage')!.a).toBe('n/a')
+    expect(rows.find((row) => row.label === 'Cobertura')!.a).toBe('n/d')
   })
 })

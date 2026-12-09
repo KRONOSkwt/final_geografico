@@ -4,9 +4,9 @@ import { playFeedback } from '../sound/feedback'
 import { useAppStore, type CameraMode } from '../store/useAppStore'
 
 const MODES: Array<{ mode: CameraMode; label: string }> = [
-  { mode: 'orbit', label: 'Orbit' },
-  { mode: 'street', label: 'Street' },
-  { mode: 'tower', label: 'Tower top' },
+  { mode: 'orbit', label: 'Órbita' },
+  { mode: 'street', label: 'Calle' },
+  { mode: 'tower', label: 'Cima de torre' },
 ]
 
 export function CameraPanel() {
@@ -16,8 +16,8 @@ export function CameraPanel() {
   const toggleMuted = useAppStore((state) => state.toggleMuted)
 
   return (
-    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Camera and sound">
-      <h2 className="font-medium">Camera</h2>
+    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Cámara y sonido">
+      <h2 className="font-medium">Cámara</h2>
       <div className="mt-2 flex gap-1">
         {MODES.map(({ mode, label }) => (
           <button
@@ -38,7 +38,7 @@ export function CameraPanel() {
         }}
         className="mt-2 w-full rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700"
       >
-        {muted ? 'Sound: off' : 'Sound: on'}
+        {muted ? 'Sonido: desactivado' : 'Sonido: activado'}
       </button>
     </section>
   )

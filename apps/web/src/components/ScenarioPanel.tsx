@@ -44,7 +44,7 @@ export function ScenarioPanel() {
       setName('')
       await reload()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not save the scenario.')
+      setError(failure instanceof Error ? failure.message : 'No se pudo guardar el escenario.')
     } finally {
       setBusy(false)
     }
@@ -64,7 +64,7 @@ export function ScenarioPanel() {
       await deleteScenario(id)
       await reload()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not delete the scenario.')
+      setError(failure instanceof Error ? failure.message : 'No se pudo eliminar el escenario.')
     }
   }
 
@@ -75,13 +75,13 @@ export function ScenarioPanel() {
       : null
 
   return (
-    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Scenarios">
-      <h2 className="font-medium">Scenarios</h2>
+    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Escenarios">
+      <h2 className="font-medium">Escenarios</h2>
       <div className="mt-2 flex gap-1">
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Scenario name"
+          placeholder="Nombre del escenario"
           className="min-w-0 flex-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs"
         />
         <button
@@ -90,7 +90,7 @@ export function ScenarioPanel() {
           disabled={busy || !name.trim() || towers.length === 0}
           className="rounded bg-orange-600 px-2 py-1 text-xs text-white hover:bg-orange-500 disabled:bg-slate-700 disabled:text-slate-400"
         >
-          {busy ? '…' : 'Save'}
+          {busy ? '…' : 'Guardar'}
         </button>
       </div>
       {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
@@ -114,18 +114,18 @@ export function ScenarioPanel() {
               />
               cmp
             </label>
-            <button type="button" onClick={() => load(scenario)} className="rounded bg-slate-800 px-1.5 py-0.5 hover:bg-slate-700">Load</button>
+            <button type="button" onClick={() => load(scenario)} className="rounded bg-slate-800 px-1.5 py-0.5 hover:bg-slate-700">Cargar</button>
             <button type="button" onClick={() => void remove(scenario.id)} className="rounded bg-slate-800 px-1.5 py-0.5 hover:bg-red-900">✕</button>
           </li>
         ))}
-        {scenarios.length === 0 && <li className="text-slate-400">No saved scenarios.</li>}
+        {scenarios.length === 0 && <li className="text-slate-400">No hay escenarios guardados.</li>}
       </ul>
 
       {comparison && (
         <table className="mt-2 w-full text-[11px]">
           <thead>
             <tr className="text-slate-400">
-              <th className="text-left font-normal">Metric</th>
+              <th className="text-left font-normal">Métrica</th>
               <th className="text-right font-normal">{pair[0].name}</th>
               <th className="text-right font-normal">{pair[1].name}</th>
               <th className="text-right font-normal">Δ</th>

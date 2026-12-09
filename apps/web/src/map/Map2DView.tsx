@@ -187,7 +187,7 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
       <div
         ref={containerRef}
         className={`h-full w-full bg-slate-900 ${placePick ? 'cursor-crosshair' : ''}`}
-        aria-label="2D map"
+        aria-label="Mapa 2D"
       />
       {cursor && (
         <div className="pointer-events-none absolute bottom-2 left-2 z-10 rounded bg-slate-950/80 px-2 py-1 font-mono text-xs text-slate-200">

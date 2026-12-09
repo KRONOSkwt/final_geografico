@@ -60,12 +60,12 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   const selected = places.find((place) => place.id === selectedPlaceId) ?? null
 
   const coverageLabel = (place: Place): string => {
-    if (!mask) return status === 'pending' ? 'Coverage pending' : 'Coverage unavailable'
+    if (!mask) return status === 'pending' ? 'Cobertura pendiente' : 'Cobertura no disponible'
     const cell = generation.grid.utmToCell(place.utm_x, place.utm_y)
     // Outside the DEM the place stays consultable and is never called blind.
-    if (!cell) return 'Outside the DEM (coverage unavailable)'
+    if (!cell) return 'Fuera del DEM (cobertura no disponible)'
     const level = mask[generation.grid.cellToIndex(cell.row, cell.col)]
-    return level > 0 ? `Covered by ${level} tower(s)` : 'Blind zone'
+    return level > 0 ? `Cubierto por ${level} torre(s)` : 'Zona ciega'
   }
 
   const refresh = async () => {
@@ -137,7 +137,7 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
       setForm(null)
       await refresh()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not save the place.')
+      setError(failure instanceof Error ? failure.message : 'No se pudo guardar el lugar.')
     }
   }
 
@@ -149,11 +149,11 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   )
 
   return (
-    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Places">
+    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Lugares">
       <div className="flex items-center justify-between">
-        <h2 className="font-medium">Places</h2>
+        <h2 className="font-medium">Lugares</h2>
         <button type="button" onClick={startNew} className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700">
-          + New place
+          + Nuevo lugar
         </button>
       </div>
 
@@ -161,7 +161,7 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
         type="search"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search places"
+        placeholder="Buscar lugares"
         className="mt-2 w-full rounded border border-slate-700 bg-slate-900 px-2 py-1"
       />
 
@@ -198,7 +198,7 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
             </button>
           </li>
         ))}
-        {filtered.length === 0 && <li className="px-1.5 py-1 text-slate-400">No places match.</li>}
+        {filtered.length === 0 && <li className="px-1.5 py-1 text-slate-400">Ningún lugar coincide.</li>}
       </ul>
 
       {selected && (
@@ -208,18 +208,18 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
               {selected.name}
             </h3>
             <button type="button" onClick={() => startEdit(selected)} className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700">
-              Edit
+              Editar
             </button>
           </div>
           <p className="text-xs text-slate-400">{selected.category_name}</p>
           <p className="mt-1">{selected.description}</p>
           <p className="mt-1 text-xs text-slate-300">{selected.useful_data}</p>
           <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-xs">
-            <dt className="text-slate-400">Coordinates</dt>
+            <dt className="text-slate-400">Coordenadas</dt>
             <dd className="font-mono">{selected.lat.toFixed(5)}, {selected.lon.toFixed(5)}</dd>
-            <dt className="text-slate-400">Elevation</dt>
+            <dt className="text-slate-400">Elevación</dt>
             <dd>{selected.elev_msnm.toFixed(1)} m</dd>
-            <dt className="text-slate-400">Coverage</dt>
+            <dt className="text-slate-400">Cobertura</dt>
             <dd>{coverageLabel(selected)}</dd>
           </dl>
           <div className="mt-2 flex flex-wrap gap-1 text-xs">
@@ -230,14 +230,14 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
 
       {form && (
         <div className="mt-2 rounded border border-orange-700 p-2">
-          <h3 className="text-xs font-medium text-orange-300">{form.mode === 'edit' ? 'Edit place' : 'New place'}</h3>
+          <h3 className="text-xs font-medium text-orange-300">{form.mode === 'edit' ? 'Editar lugar' : 'Nuevo lugar'}</h3>
           {form.mode === 'new' && placePick && (
-            <p className="text-xs text-slate-400">Click the 2D map to set the coordinates, or type them below.</p>
+            <p className="text-xs text-slate-400">Haz clic en el mapa 2D para fijar las coordenadas, o escríbelas abajo.</p>
           )}
           <div className="mt-1 flex flex-col gap-1.5">
-            {field('Name', form.name, (value) => setForm({ ...form, name: value }))}
+            {field('Nombre', form.name, (value) => setForm({ ...form, name: value }))}
             <label className="flex flex-col gap-0.5 text-xs">
-              <span className="text-slate-400">Category</span>
+              <span className="text-slate-400">Categoría</span>
               <select
                 value={form.category_id}
                 onChange={(event) => setForm({ ...form, category_id: Number(event.target.value) })}
@@ -250,16 +250,16 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
                 ))}
               </select>
             </label>
-            {field('Description', form.description, (value) => setForm({ ...form, description: value }))}
-            {field('Useful data', form.useful_data, (value) => setForm({ ...form, useful_data: value }))}
+            {field('Descripción', form.description, (value) => setForm({ ...form, description: value }))}
+            {field('Dato útil', form.useful_data, (value) => setForm({ ...form, useful_data: value }))}
             <div className="grid grid-cols-2 gap-1.5">
-              {field('Longitude', form.lon, (value) => setForm({ ...form, lon: value }))}
-              {field('Latitude', form.lat, (value) => setForm({ ...form, lat: value }))}
+              {field('Longitud', form.lon, (value) => setForm({ ...form, lon: value }))}
+              {field('Latitud', form.lat, (value) => setForm({ ...form, lat: value }))}
             </div>
             {error && <p className="text-xs text-red-400">{error}</p>}
             <div className="flex gap-1">
               <button type="button" onClick={() => void submit()} className="rounded bg-orange-600 px-2 py-1 text-xs text-white hover:bg-orange-500">
-                Save
+                Guardar
               </button>
               <button
                 type="button"
@@ -269,7 +269,7 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
                 }}
                 className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700"
               >
-                Cancel
+                Cancelar
               </button>
             </div>
           </div>
@@ -286,7 +286,7 @@ function PlaceVRButtons({ place }: { place: Place }) {
   return (
     <>
       <button type="button" onClick={() => setView('vr')} className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700">
-        View in VR
+        Ver en VR
       </button>
       <button
         type="button"
@@ -296,7 +296,7 @@ function PlaceVRButtons({ place }: { place: Place }) {
         }}
         className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
       >
-        Explore in VR
+        Explorar en VR
       </button>
       <button
         type="button"
@@ -307,7 +307,7 @@ function PlaceVRButtons({ place }: { place: Place }) {
         }}
         className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700"
       >
-        Teleport here (1:1)
+        Teletransportar aquí (1:1)
       </button>
     </>
   )

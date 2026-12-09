@@ -24,7 +24,7 @@ class ViewBoundary extends Component<{ children: ReactNode }, { failed: boolean 
   }
 
   render() {
-    return this.state.failed ? <p className="p-4 text-slate-300">This view is unavailable in this browser.</p> : this.props.children
+    return this.state.failed ? <p className="p-4 text-slate-300">Esta vista no está disponible en este navegador.</p> : this.props.children
   }
 }
 
@@ -89,11 +89,11 @@ export function App() {
       <header className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
         <div>
           <h1 className="text-lg font-semibold">Ojo del Valle</h1>
-          <p className="text-xs text-slate-400">Tarija visibility and coverage analysis · H hides panels</p>
+          <p className="text-xs text-slate-400">Análisis de visibilidad y cobertura de Tarija · H oculta los paneles</p>
         </div>
-        <div role="group" aria-label="View mode" className="flex overflow-hidden rounded border border-slate-700">
+        <div role="group" aria-label="Modo de vista" className="flex overflow-hidden rounded border border-slate-700">
           <button type="button" onClick={() => setView('2d')} className={toggleClass(view === '2d')}>
-            2D Map
+            Mapa 2D
           </button>
           <button type="button" onClick={() => setView('vr')} className={toggleClass(view === 'vr')}>
             3D / VR
@@ -103,7 +103,7 @@ export function App() {
 
       <div className="flex min-h-0 flex-1">
         {!panelsCollapsed && (
-          <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-slate-800 p-3 xl:w-96">
+          <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-slate-800 bg-slate-950 p-3 xl:w-96">
             {generation.kind === 'ready' && <CameraPanel />}
             {generation.kind === 'ready' && <TowerControl generation={generation.generation} />}
             {generation.kind === 'ready' && <LayersPanel />}
@@ -116,8 +116,8 @@ export function App() {
         )}
         <main className="min-w-0 flex-1">
           <ViewBoundary>
-            {generation.kind === 'loading' && <p className="p-4">Loading the published generation…</p>}
-            {generation.kind === 'failed' && <p className="p-4 text-red-400">Generation unavailable: {generation.message}</p>}
+            {generation.kind === 'loading' && <p className="p-4">Cargando la generación publicada…</p>}
+            {generation.kind === 'failed' && <p className="p-4 text-red-400">Generación no disponible: {generation.message}</p>}
             {generation.kind === 'ready' &&
               (view === '2d' ? <Map2DView generation={generation.generation} /> : <WebVRView generation={generation.generation} />)}
           </ViewBoundary>

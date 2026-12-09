@@ -17,14 +17,14 @@ export function LayersPanel() {
   const setSolarMinutes = useAppStore((state) => state.setSolarMinutes)
 
   return (
-    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Layers and solar time">
-      <h2 className="font-medium">Layers</h2>
+    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Capas y hora solar">
+      <h2 className="font-medium">Capas</h2>
       <label className="mt-2 flex items-center gap-2 text-xs">
         <input type="checkbox" checked={layers.coverage} onChange={() => toggleLayer('coverage')} />
-        Coverage
+        Cobertura
       </label>
       <label className="mt-1 flex items-center gap-2 text-xs">
-        <span className="w-16 text-slate-400">Opacity</span>
+        <span className="w-16 text-slate-400">Opacidad</span>
         <input
           type="range"
           min={0}
@@ -38,7 +38,7 @@ export function LayersPanel() {
       </label>
       <label className="mt-1 flex items-center gap-2 text-xs">
         <input type="checkbox" checked={layers.population} onChange={() => toggleLayer('population')} />
-        Population
+        Población
       </label>
       <label className="mt-2 flex items-center gap-2 text-xs">
         <span className="w-16 text-slate-400">Solar</span>

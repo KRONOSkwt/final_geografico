@@ -93,10 +93,10 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
   )
 
   return (
-    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Tower editor">
+    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Editor de torres">
       <div className="flex items-center justify-between">
         <h2 className="font-medium">
-          Towers <span className="text-xs text-slate-400">({activeTowers(towers).length}/{towers.length} active)</span>
+          Torres <span className="text-xs text-slate-400">({activeTowers(towers).length}/{towers.length} activas)</span>
         </h2>
         <button
           type="button"
@@ -104,7 +104,7 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
           disabled={towers.length >= MAX_TOWERS}
           className="rounded bg-orange-600 px-2 py-1 text-xs text-white hover:bg-orange-500 disabled:bg-slate-700 disabled:text-slate-400"
         >
-          + Add
+          + Agregar
         </button>
       </div>
 
@@ -120,13 +120,13 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
             <span className="max-w-24 truncate">{tower.name}</span>
           </button>
         ))}
-        {towers.length === 0 && <p className="text-xs text-slate-400">No towers. Add one to compute coverage.</p>}
+        {towers.length === 0 && <p className="text-xs text-slate-400">No hay torres. Agrega una para calcular la cobertura.</p>}
       </div>
 
       {selected && (
         <div className="mt-2 flex flex-col gap-2">
           <label className="flex flex-col gap-0.5 text-xs">
-            <span className="text-slate-400">Name</span>
+            <span className="text-slate-400">Nombre</span>
             <input
               value={selected.name}
               onChange={(event) => update({ ...selected, name: event.target.value })}
@@ -134,17 +134,17 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
             />
           </label>
           <div className="grid grid-cols-3 gap-1.5">
-            {numberField('Mast (m)', 'height_mast_m', 0)}
-            {numberField('Radius (m)', 'radius_max_m', 1)}
+            {numberField('Mástil (m)', 'height_mast_m', 0)}
+            {numberField('Radio (m)', 'radius_max_m', 1)}
             {numberField('Rx (m)', 'height_rx_m', 0)}
           </div>
           <div className="flex items-center justify-between text-xs">
             <label className="flex items-center gap-1.5">
               <input type="checkbox" checked={selected.active} onChange={() => update({ ...selected, active: !selected.active })} />
-              Active
+              Activa
             </label>
             <button type="button" onClick={() => remove(selected.id)} className="rounded bg-slate-800 px-2 py-1 hover:bg-red-900">
-              Delete
+              Eliminar
             </button>
           </div>
           <div className="grid w-max grid-cols-3 gap-1 text-xs">
@@ -152,7 +152,7 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
             <button type="button" className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700" onClick={() => move(0, STEP_M)}>↑</button>
             <span />
             <button type="button" className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700" onClick={() => move(-STEP_M, 0)}>←</button>
-            <span className="px-2 py-1 text-center text-slate-500">1 px</span>
+            <span className="px-2 py-1 text-center text-slate-500">1 celda</span>
             <button type="button" className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700" onClick={() => move(STEP_M, 0)}>→</button>
             <span />
             <button type="button" className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700" onClick={() => move(0, -STEP_M)}>↓</button>
@@ -187,7 +187,7 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
               />
             </label>
             <button type="button" onClick={commitCoords} className="rounded bg-slate-800 px-2 py-1 hover:bg-slate-700">
-              Move
+              Mover
             </button>
           </div>
         </div>
@@ -195,7 +195,7 @@ export function TowerControl({ generation }: { generation: LoadedGeneration }) {
 
       <label className="mt-2 flex items-center gap-2 text-xs">
         <input type="checkbox" checked={curvature} onChange={(event) => setCurvature(event.target.checked)} />
-        Earth curvature
+        Curvatura terrestre
       </label>
     </section>
   )

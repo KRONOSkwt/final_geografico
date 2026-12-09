@@ -4,7 +4,7 @@ import { App } from './App'
 import './index.css'
 
 const root = document.getElementById('root')
-if (!root) throw new Error('Application root is missing.')
+if (!root) throw new Error('Falta el contenedor raíz de la aplicación.')
 
 document.body.classList.add('bg-slate-950')
 createRoot(root).render(

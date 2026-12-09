@@ -37,7 +37,7 @@ export function ProfilePanel({ generation }: { generation: LoadedGeneration }) {
       })
       applyProfile(result)
     } catch (error) {
-      failProfile(error instanceof Error ? error.message : 'Profile request failed.')
+      failProfile(error instanceof Error ? error.message : 'La solicitud de perfil falló.')
     }
   }
 
@@ -48,23 +48,23 @@ export function ProfilePanel({ generation }: { generation: LoadedGeneration }) {
       : null
 
   return (
-    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Profile">
+    <section className="rounded border border-slate-700 p-3 text-sm" aria-label="Perfil">
       <div className="flex items-center justify-between">
-        <h2 className="font-medium">Profile</h2>
+        <h2 className="font-medium">Perfil</h2>
         <button
           type="button"
           onClick={() => void compute()}
           disabled={!tower}
           className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700 disabled:text-slate-500"
         >
-          Compute
+          Calcular
         </button>
       </div>
       <p className="mt-1 text-[11px] text-slate-400">
-        {tower ? `from tower → ${place ? place.name : 'grid center (720,720)'}` : 'Add a tower first.'}
+        {tower ? `desde la torre → ${place ? place.name : 'centro de la grilla (720,720)'}` : 'Primero agrega una torre.'}
       </p>
 
-      {profile.status === 'pending' && <p className="mt-2 text-xs text-slate-400">Computing…</p>}
+      {profile.status === 'pending' && <p className="mt-2 text-xs text-slate-400">Calculando…</p>}
       {profile.status === 'error' && <p className="mt-2 text-xs text-red-400">{profile.error}</p>}
 
       {plot && profile.result && (
@@ -78,22 +78,22 @@ export function ProfilePanel({ generation }: { generation: LoadedGeneration }) {
             )}
           </svg>
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
-            <span className="text-orange-400">ray (analytical LOS)</span>
-            <span className="text-sky-400">DSM (analytical)</span>
-            <span className="text-slate-400">DEM (terrain)</span>
+            <span className="text-orange-400">rayo (LOS analítico)</span>
+            <span className="text-sky-400">DSM (analítico)</span>
+            <span className="text-slate-400">DEM (terreno)</span>
           </div>
           <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-[11px]">
-            <dt className="text-slate-400">Distance</dt>
+            <dt className="text-slate-400">Distancia</dt>
             <dd>{profile.result.distance_m.toFixed(1)} m</dd>
-            <dt className="text-slate-400">Obstructed</dt>
-            <dd>{profile.result.obstructed ? 'yes' : 'no'}</dd>
-            <dt className="text-slate-400">Min clearance</dt>
-            <dd>{profile.result.min_clearance_m === null ? 'n/a' : `${profile.result.min_clearance_m.toFixed(2)} m`}</dd>
-            <dt className="text-slate-400">First block</dt>
+            <dt className="text-slate-400">Obstruido</dt>
+            <dd>{profile.result.obstructed ? 'sí' : 'no'}</dd>
+            <dt className="text-slate-400">Holgura mínima</dt>
+            <dd>{profile.result.min_clearance_m === null ? 'n/d' : `${profile.result.min_clearance_m.toFixed(2)} m`}</dd>
+            <dt className="text-slate-400">Primer bloqueo</dt>
             <dd>
               {profile.result.obstruction_point
-                ? `cell (${profile.result.obstruction_point.row},${profile.result.obstruction_point.col}) at ${profile.result.obstruction_point.distance_m.toFixed(0)} m`
-                : 'none'}
+                ? `celda (${profile.result.obstruction_point.row},${profile.result.obstruction_point.col}) a ${profile.result.obstruction_point.distance_m.toFixed(0)} m`
+                : 'ninguno'}
             </dd>
           </dl>
         </>

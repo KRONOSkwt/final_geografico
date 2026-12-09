@@ -57,7 +57,7 @@ export function WebVRView({ generation }: { generation: LoadedGeneration }) {
         onClick={() => void xrStore.enterVR()}
         className="absolute right-3 top-3 z-10 rounded bg-orange-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-orange-500"
       >
-        Enter VR
+        Entrar en VR
       </button>
       <Canvas
         dpr={[1, 1.5]}

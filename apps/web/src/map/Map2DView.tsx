@@ -44,11 +44,16 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
     map.setMaxBounds(latLngBounds.pad(0.5))
     L.control.scale({ imperial: false }).addTo(map)
     map.on('mousemove', (event: L.LeafletMouseEvent) => setCursor({ lon: event.latlng.lng, lat: event.latlng.lat }))
-    map.on('mouseout', () => setCursor(null))
+    // Only clear the coordinate readout when the pointer really leaves the map.
+    // A per-element `mouseout` (markers, vectors, controls) must not blank it.
+    const mapContainer = map.getContainer()
+    const onLeave = () => setCursor(null)
+    mapContainer.addEventListener('mouseleave', onLeave)
     const onClick = (event: L.LeafletMouseEvent) => clickHandler.current(event.latlng)
     map.on('click', onClick)
     mapRef.current = map
     return () => {
+      mapContainer.removeEventListener('mouseleave', onLeave)
       map.off('click', onClick)
       map.remove()
       mapRef.current = null

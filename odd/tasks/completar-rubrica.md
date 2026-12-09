@@ -21,6 +21,8 @@ S7. Spanish interface: the visible UI text is in Spanish (`lang="es"`, buttons, 
 
 S8. Opaque sidebar: the left panel column is fully opaque, not translucent. Verbatim user request: "quiero que el sidebar no sea translucido".
 
+S9. New-place map marker: after clicking the 2D map in "Nuevo lugar" mode, a pulsing marker stays at the picked point until the form closes, the coordinate fields flash briefly, and "Elegir otro punto" re-enables picking. Verbatim user request: "donde haga click para que se pongan las coordenadas (en la parte de nuevo lugar) estaria bien que deje alguna marca, algo bonito con alguna microinteraccion, un punto que tenga pulsaciones o algo por el estilo".
+
 ## Tasks
 
 - T1 [S1] README team names — inline — done (8380b3d)
@@ -30,7 +32,8 @@ S8. Opaque sidebar: the left panel column is fully opaque, not translucent. Verb
 - T5 [S5] defense video script document — inline — done (0356a4f) (`odd/tasks/guion-video-defensa.md`)
 - T6 [S6] objective recorded only (this document) — inline — done
 - T7 [S7] Spanish interface across every web panel, map and VR button, plus `lang="es"` and the comparison labels with their tests — inline — done (a07dd88)
-- T8 [S8] opaque sidebar (`bg-slate-950` on the aside) — inline — done (a07dd88) (0356a4f)
+- T8 [S8] opaque sidebar (`bg-slate-950` on the aside) — inline — done (a07dd88)
+- T9 [S9] pulsing picked-point marker, field flash and re-pick button, with a store test for the preview lifecycle — inline — done (e70b696); RED observed, then 66/66 green (0356a4f)
 
 Route declaration: every task is inline. No writer trigger fires: parallel writers in one worktree are not allowed and the context backstop is not reached. T4 names Risk item 5, so it gets an independent verifier after its own checks.
 
@@ -49,3 +52,7 @@ L5 (user, verbatim): "quiero que el sidebar no sea translucido y tambien me gust
 L6: The independent verifier of T4 returned FAIL: CRITICAL B1 (the dump omitted `dataset_state`, so a fresh target fails `/api/ready`; confirmed in `etl/src/05_load_postgis.py:152` and `apps/api/internal/httpapi/api.go:135-139`), plus W1-W4 and S1-S2. T4 was reopened and fixed in d0a9185: export includes `dataset_state`, restore is `--single-transaction --exit-on-error`, the guard counts every catalog table, and the post-restore check prints all counts. Re-verified: probe restore into `odv_probe` restored 5 categories, 18 places, 18 registry, 1 dataset_state (`tarija-67dff7da0605`); the guard refused with 37 rows. Recheck delegated to the same verifier session.
 
 L7: The new-place-by-map-click flow (T3) was already committed in e74faf4; the running demo served the previous bundle, so a browser refresh is required. `apps/web/dist` was rebuilt; the served bundle now contains the new UI. `pnpm typecheck` 0, `pnpm test` 65/65 (Go + vitest), `pnpm build` OK after the Spanish translation.
+
+L8 (user, verbatim): "esta bien, pero tambien donde haga click para que se pongan las coordenadas (en la parte de nuevo lugar) estaria bien que deje alguna marca, algo bonito con alguna microinteraccion, un punto que tenga pulsaciones o algo por el estilo"
+
+L9: T9 test-first. RED: the new preview-lifecycle test failed (no `placePreview`). GREEN: `placePreview` survives the form consuming `placeDraft` and clears on cancel; the 2D map renders a Leaflet `divIcon` with CSS pulse rings (`place-pulse`) and a pop-in dot (`place-pop`); the coordinate inputs flash with an orange ring for 1.4 s; "Elegir otro punto" restarts picking. `pnpm typecheck` 0, `pnpm --filter web test` 66/66, web build OK.

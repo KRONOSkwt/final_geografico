@@ -16,14 +16,14 @@ S9. Checks: `pnpm --filter web typecheck` and `pnpm --filter web test` pass.
 
 ## Tasks
 
-T1 [S1] geo transforms (grid + UTM) with tests. status: in_progress
-T2 [S2][S3] binary loaders (DEM, BUI1, VSH1) + coverage class mapping with tests. status: todo
-T3 [S7] API client + latest-wins viewshed coordinator with tests. status: todo
-T4 [S6][S7] Zustand store + request wiring. status: todo
-T5 [S4] scene: TerrainMesh, BuildingsBatchMesh, coverage overlay, WebVR view. status: todo
-T6 [S5] Map2DView with Leaflet. status: todo
-T7 [S6][S7] app shell: permanent toggle, tower control, metrics HUD, places. status: todo
-T8 [S9] typecheck + tests + demo check. status: todo
+T1 [S1] geo transforms (grid + UTM) with tests. status: done (asymmetric grid corners/edges/half-open, UV flip, classes 0-5 frontier, UTM origin <0.5 m)
+T2 [S2][S3] binary loaders (DEM, BUI1, VSH1) + coverage class mapping with tests. status: done (BUI1 6 corrupt cases; VSH1 UTF-8/JSON/length/byte>5/schema/trailing)
+T3 [S7] API client + latest-wins viewshed coordinator with tests. status: done (out-of-order discarded, stale aborted, only latest errors propagate)
+T4 [S6][S7] Zustand store + request wiring. status: done (older request ids never recolor; mask dropped on new request)
+T5 [S4] scene: TerrainMesh, BuildingsBatchMesh, coverage overlay, WebVR view. status: done (typecheck + build pass; visual rendering not verifiable in this environment)
+T6 [S5] Map2DView with Leaflet. status: done (offline, no tiles; mask reprojected per pixel, tested)
+T7 [S6][S7] app shell: permanent toggle, tower control, metrics HUD, places. status: done
+T8 [S9] typecheck + tests + demo check. status: done (typecheck clean, 33 vitest tests, vite build ok). Pending: real browser measurement per §3 (initial scene), 2D pan/zoom visual alignment with Leaflet at several zoom levels - requires a browser.
 
 ## Log
 

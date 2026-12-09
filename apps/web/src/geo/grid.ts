@@ -123,6 +123,30 @@ export class GridTransform {
   imageUv(row: number, col: number): { u: number; v: number } {
     return { u: (col + 0.5) / this.cols, v: 1 - (row + 0.5) / this.rows }
   }
+
+  /** Bilinear sample of a per-cell grid at a UTM point; null outside the domain. */
+  interpolate(values: ArrayLike<number>, x: number, y: number): number | null {
+    if (values.length !== this.cellCount) throw new Error('interpolate: value count does not match the grid')
+    if (!this.utmToCell(x, y)) return null
+    const u = (x - this.minX) / this.pixel - 0.5
+    const v = (this.maxY - y) / this.pixel - 0.5
+    const c0 = Math.floor(u)
+    const r0 = Math.floor(v)
+    const fx = u - c0
+    const fy = v - r0
+    const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max)
+    const r1 = clamp(r0 + 1, this.rows - 1)
+    const c1 = clamp(c0 + 1, this.cols - 1)
+    const rr0 = clamp(r0, this.rows - 1)
+    const cc0 = clamp(c0, this.cols - 1)
+    const z00 = values[this.cellToIndex(rr0, cc0)]
+    const z01 = values[this.cellToIndex(rr0, c1)]
+    const z10 = values[this.cellToIndex(r1, cc0)]
+    const z11 = values[this.cellToIndex(r1, c1)]
+    const top = z00 * (1 - fx) + z01 * fx
+    const bottom = z10 * (1 - fx) + z11 * fx
+    return top * (1 - fy) + bottom * fy
+  }
 }
 
 /**

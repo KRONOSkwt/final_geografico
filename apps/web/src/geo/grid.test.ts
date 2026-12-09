@@ -69,6 +69,15 @@ describe('GridTransform', () => {
     expect(mask.u).toBeCloseTo(image.u, 12)
   })
 
+  it('interpolates a per-cell grid bilinearly and rejects outside points', () => {
+    const values = new Float32Array(grid.cellCount).fill(10)
+    values[grid.cellToIndex(480, 480)] = 20
+    const { x, y } = grid.cellCenter(480, 480)
+    expect(grid.interpolate(values, x, y)).toBeCloseTo(20, 6)
+    expect(grid.interpolate(values, 0, 0)).toBeNull()
+    expect(() => grid.interpolate(new Float32Array(4), x, y)).toThrow()
+  })
+
   it('rejects an inconsistent spatial config', () => {
     expect(isSpatialConfig(config)).toBe(true)
     expect(isSpatialConfig({ ...config, grid_rows: 0 })).toBe(false)

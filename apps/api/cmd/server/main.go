@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,6 +29,7 @@ func main() {
 	api := &httpapi.API{
 		Store:     store.NewPostgres(pool),
 		AssetsDir: envOr("ASSETS_DIR", "data/processed"),
+		WebDir:    envOr("WEB_DIST", filepath.Join("apps", "web", "dist")),
 	}
 
 	// The process starts before data is loaded (docs/02 section 5.1): a missing or

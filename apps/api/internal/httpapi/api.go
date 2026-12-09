@@ -30,6 +30,8 @@ type API struct {
 	Gen       *generation.Generation
 	Store     store.Store
 	AssetsDir string
+	// WebDir is the built SPA directory served on the same origin (empty disables it).
+	WebDir string
 	// IdentityOK reports whether the loaded generation matches the PostGIS dataset_state.
 	IdentityOK atomic.Bool
 }
@@ -57,6 +59,9 @@ func NewRouter(api *API, origin string) http.Handler {
 	router.Post("/api/places", api.handlePlaceCreate)
 	router.Put("/api/places/{id}", api.handlePlaceUpdate)
 	router.Delete("/api/places/{id}", api.handlePlaceDelete)
+
+	// Everything else is the web client (SPA fallback) or a JSON 404 under /api.
+	router.NotFound(api.handleSPA)
 	return router
 }
 

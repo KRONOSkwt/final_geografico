@@ -35,6 +35,15 @@ func TestCornersAndCenters(t *testing.T) {
 		{959, 0, g.MinX + 6.25, g.MaxY - 959*12.5 - 6.25},
 		{959, 959, g.MinX + 959*12.5 + 6.25, g.MaxY - 959*12.5 - 6.25},
 	}
+	// Edge midpoints share the same inverse contract.
+	for _, c := range []struct{ row, col int }{{0, 480}, {959, 480}, {480, 0}, {480, 959}} {
+		x, y := g.CellCenter(c.row, c.col)
+		row, col, ok := g.UTMToCell(x, y)
+		if !ok || row != c.row || col != c.col {
+			t.Fatalf("edge inverse of (%d,%d) = (%d,%d,%v)", c.row, c.col, row, col, ok)
+		}
+	}
+
 	for _, c := range cases {
 		x, y := g.CellCenter(c.row, c.col)
 		if math.Abs(x-c.x) > 1e-9 || math.Abs(y-c.y) > 1e-9 {

@@ -173,7 +173,7 @@ El motor usa una ruta optimizada (índice lineal del DDA sin recalcular la celda
 
 ### 8.7 Paquete de base de datos para otra CPU
 
-El esquema y PostGIS los crea `pnpm db:up`; los **datos** (lugares y escenarios) se mueven como volcado lógico:
+Requisitos en la CPU de destino: Docker con la imagen `postgis/postgis:17-3.7-alpine` disponible offline, y el mismo `data/processed` empaquetado (mismo `dataset_id`). El esquema y PostGIS los crea `pnpm db:up`; los **datos** se mueven como volcado lógico:
 
 ```powershell
 # En la máquina de origen: genera dist/ojo-del-valle.dump
@@ -183,7 +183,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/import-db.ps1
 ```
 
-El volcado incluye `categories`, `places`, `place_seed_registry`, `scenarios` y `scenario_towers`. La restauración se niega a pisar una base con lugares; `-Force` la reemplaza a propósito. `dist/` no se versiona: copiar el `.dump` junto con `data/processed/` dentro del paquete.
+El volcado incluye `categories`, `places`, `place_seed_registry`, los escenarios guardados (`scenarios`, `scenario_towers`) y `dataset_state` (la identidad que `/api/ready` compara contra la generación publicada). La restauración es transaccional y se niega a pisar una base con datos de catálogo; `-Force` la reemplaza a propósito. Al terminar imprime el conteo restaurado de cada tabla. `dist/` no se versiona: copiar el `.dump` junto con `data/processed/` dentro del paquete.
 
 ---
 

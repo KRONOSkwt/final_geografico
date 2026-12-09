@@ -14,6 +14,7 @@
     "dev": "concurrently --kill-others --names api,web \"pnpm api:dev\" \"pnpm web:dev\"",
     "demo": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo.ps1",
     "start": "go -C apps/api run ./cmd/server",
+    "bench:replay": "go -C apps/api run ./cmd/bench -data ../../data/processed -json ../../bench/bench-replay.json",
     "build": "go -C apps/api build -o ../../bin/ ./cmd/server && pnpm --filter web build",
     "test": "go -C apps/api test ./... && pnpm --filter web test",
     "typecheck": "pnpm --filter web typecheck",

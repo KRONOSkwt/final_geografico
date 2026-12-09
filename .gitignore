@@ -26,6 +26,9 @@ docs/
 .atl/
 .tmp-documento/
 
+# Benchmark output is hardware-specific and reproduced by `pnpm bench:replay`.
+/bench/
+
 # AI audit reports and working checklists produced during development
 *_report.md
 egm_lite_checklist.md

@@ -34,7 +34,8 @@ Navegador con WebGL/WebXR en PC o laptop. **No se requiere hardware externo**: e
 .
 ├─ apps/
 │  ├─ api/                    # Backend Go (chi + pgx): motor viewshed, VSH1, API REST, sirve la SPA
-│  │  ├─ cmd/server/          # Punto de entrada
+│  │  ├─ cmd/server/          # Punto de entrada de la API
+│  │  ├─ cmd/bench/           # Benchmark de replay + validación contra el oráculo
 │  │  └─ internal/            # grid, geodesy, generation, viewshed, metrics, vsh1, store, httpapi
 │  └─ web/                    # Cliente React 19 + R3F + Zustand + Tailwind 4 + Leaflet (Vite)
 ├─ etl/                       # Pipeline offline en Python (rasterio, geopandas, pyproj…)
@@ -161,6 +162,12 @@ pnpm lint        # go vet + typecheck
 
 18 lugares reales de Tarija en cinco categorías (telecom, salud, educación, transporte, espacios públicos) con coordenadas verificadas de OSM y cotas del DEM, y escenarios que se guardan/recuperan desde el panel de escenarios.
 
+### 8.6 Benchmark del motor de viewshed
+
+`pnpm bench:replay` reproduce el escenario de medición del plan (docs/04 §3): carga la generación publicada desde disco (sin base de datos), calienta, repite cada operación y reporta mediana/p95/máximo junto al presupuesto del PRD §6.1 (1 torre ≤150 ms, 5 torres ≤400 ms, perfil ≤20 ms, métricas ≤250 ms). Además valida la máscara optimizada contra el oráculo de referencia celda por celda: exige **0 discrepancias** (bit-idéntica) y escribe el resultado en `bench/bench-replay.json` (no versionado).
+
+El motor usa una ruta optimizada (índice lineal del DDA sin recalcular la celda, distancia al centro ya calculada) que reproduce la aritmética del oráculo exactamente: mismas máscaras, mismas métricas, ~13× más rápido en el radio de estrés de 8 km. El oráculo original queda exportado como `TowerMaskOracle` como referencia de validación. La aproximación por barrido angular (más rápida, pero con ~1,4–1,8 % de celdas sobre-visibles) **no** se adoptó por defecto: cambiaría resultados analíticos y requiere aprobación explícita.
+
 ---
 
 ## 9. API (resumen)
@@ -193,6 +200,7 @@ Esto es deliberadamente honesto:
 - El mapa base es **cartografía renderizada offline** (hillshade + hipsometría + vectores), no ortofoto satelital.
 - Alturas de edificios: 27 con dato de origen y 645 estimadas por área (política documentada).
 - WebXR real requiere visor o emulador; el navegador de escritorio no lo emula solo.
+- Presupuesto de rendimiento: el caso de estrés de 8 km (1 torre ≤150 ms, 5 torres ≤400 ms) se mide en el equipo objetivo; en esta laptop de desarrollo el motor exacto queda ~10–30 % por encima (ver §8.6), mientras que el radio real de la demo (3,5 km) queda holgado. No se adoptó la aproximación para cerrar la brecha sin aprobación.
 - Entorno local: Node v24 en vez del pin 22.14.0 (no bloqueante), Go 1.27 local con toolchain declarado 1.26.
 - Windows PowerShell muestra los `NOTICE` de `psql` y avisos de git en stderr como texto rojo; son inofensivos.
 

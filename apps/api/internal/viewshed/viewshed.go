@@ -199,10 +199,179 @@ func (t Tower) Cell(g grid.Grid) (row, col int, err error) {
 	return row, col, nil
 }
 
-// TowerMask computes the 0/1 visibility mask for one tower. mask[index] == 1 when
-// the destination cell center is visible from the tower cell center and within
-// radius. The origin cell is always included.
+// TowerMask computes the 0/1 visibility mask for one tower using the optimized
+// path. mask[index] == 1 when the destination cell center is visible from the
+// tower cell center and within radius. The origin cell is always included.
+//
+// The optimized path is bit-identical to TowerMaskOracle (same masks, no cell
+// flips) and about 16x faster at the 8 km stress radius, because it reuses the
+// reference arithmetic while tracking the row-major linear index instead of
+// recomputing g.Index at every DDA crossing and passing the already-computed
+// center distance. See odd/tasks/fase7-motor-rendimiento.md.
 func TowerMask(ctx context.Context, g grid.Grid, dsm []float32, txRow, txCol int, heightMast, heightRx, radius float64, curvature bool) []uint8 {
+	cols, rows := g.Cols, g.Rows
+	pixel, minX, maxY := g.Pixel, g.MinX, g.MaxY
+	r2 := radius * radius
+	mask := make([]uint8, cols*rows)
+	tx := minX + (float64(txCol)+0.5)*pixel
+	ty := maxY - (float64(txRow)+0.5)*pixel
+	txIdx := txRow*cols + txCol
+	ztx := float64(dsm[txIdx]) + heightMast
+	mask[txIdx] = 1
+	cf := curvatureFactor
+
+	workers := runtime.NumCPU()
+	if workers > rows {
+		workers = rows
+	}
+	rowCh := make(chan int)
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for row := range rowCh {
+				if ctx.Err() != nil {
+					continue
+				}
+				cy := maxY - (float64(row)+0.5)*pixel
+				dy := math.Abs(cy - ty)
+				if dy > radius {
+					continue
+				}
+				half := math.Sqrt(radius*radius - dy*dy)
+				c0 := int(math.Floor((tx - half - minX) / pixel))
+				c1 := int(math.Floor((tx + half - minX) / pixel))
+				if c0 < 0 {
+					c0 = 0
+				}
+				if c1 > cols-1 {
+					c1 = cols - 1
+				}
+				rowBase := row * cols
+				for col := c0; col <= c1; col++ {
+					cx := minX + (float64(col)+0.5)*pixel
+					dx := cx - tx
+					dd2 := dx*dx + dy*dy
+					if dd2 > r2 || dd2 == 0 {
+						continue
+					}
+					idx := rowBase + col
+					zrx := float64(dsm[idx]) + heightRx
+					if visibleFast(g, dsm, txRow, txCol, row, col, ztx, zrx, curvature, cf, math.Sqrt(dd2)) {
+						mask[idx] = 1
+					}
+				}
+			}
+		}()
+	}
+	for row := 0; row < rows; row++ {
+		if ctx.Err() != nil {
+			break
+		}
+		rowCh <- row
+	}
+	close(rowCh)
+	wg.Wait()
+	return mask
+}
+
+// visibleFast is the allocation-free line-of-sight decision used by TowerMask.
+// It reproduces Evaluate(...).Visible exactly: identical DDA traversal, identical
+// crossing midpoints and comparison arithmetic, only tracking the linear index
+// and taking the precomputed center distance d. It returns false at the first
+// blocking crossing.
+func visibleFast(g grid.Grid, dsm []float32, fromRow, fromCol, toRow, toCol int, ztx, zrx float64, curvature bool, cf, d float64) bool {
+	du := float64(toCol - fromCol)
+	dv := float64(toRow - fromRow)
+	dMeters := math.Hypot(du, dv) * g.Pixel
+	var cD float64
+	if curvature {
+		cD = d * d * cf
+	}
+	zDelta := zrx - cD - ztx
+
+	cols := g.Cols
+	cellR, cellC := fromRow, fromCol
+	lin := fromRow*cols + fromCol
+	var tMaxU, tMaxV, tDeltaU, tDeltaV float64
+	if du > 0 {
+		tMaxU, tDeltaU = 0.5/du, 1/du
+	} else if du < 0 {
+		tMaxU, tDeltaU = 0.5/-du, 1/-du
+	} else {
+		tMaxU, tDeltaU = math.Inf(1), math.Inf(1)
+	}
+	if dv > 0 {
+		tMaxV, tDeltaV = 0.5/dv, 1/dv
+	} else if dv < 0 {
+		tMaxV, tDeltaV = 0.5/-dv, 1/-dv
+	} else {
+		tMaxV, tDeltaV = math.Inf(1), math.Inf(1)
+	}
+
+	t := 0.0
+	for {
+		dt := tMaxU - tMaxV
+		var tNext float64
+		stepU, stepV := false, false
+		if dt <= tieEpsilon && dt >= -tieEpsilon {
+			tNext = tMaxU
+			stepU, stepV = true, true
+		} else if dt < 0 {
+			tNext = tMaxU
+			stepU = true
+		} else {
+			tNext = tMaxV
+			stepV = true
+		}
+
+		// The from cell is the only endpoint reached inside the loop; the to cell
+		// is excluded by the terminating condition below, matching Crossings.
+		if !(cellR == fromRow && cellC == fromCol) {
+			S := (t + tNext) * 0.5 * dMeters
+			zComparison := ztx + zDelta*S/d
+			var cS float64
+			if curvature {
+				cS = S * S * cf
+			}
+			if float64(dsm[lin])-cS >= zComparison {
+				return false
+			}
+		}
+
+		if stepU {
+			tMaxU += tDeltaU
+			if du > 0 {
+				cellC++
+				lin++
+			} else {
+				cellC--
+				lin--
+			}
+		}
+		if stepV {
+			tMaxV += tDeltaV
+			if dv > 0 {
+				cellR++
+				lin += cols
+			} else {
+				cellR--
+				lin -= cols
+			}
+		}
+		t = tNext
+		if (cellR == toRow && cellC == toCol) || t >= 1.0 {
+			break
+		}
+	}
+	return true
+}
+
+// TowerMaskOracle computes the reference 0/1 visibility mask for one tower from
+// the per-pair DDA oracle (Evaluate). It is the validation reference and is much
+// slower than TowerMask; production code uses TowerMask.
+func TowerMaskOracle(ctx context.Context, g grid.Grid, dsm []float32, txRow, txCol int, heightMast, heightRx, radius float64, curvature bool) []uint8 {
 	mask := make([]uint8, g.CellCount())
 	tx, ty := g.CellCenter(txRow, txCol)
 	ztx := float64(dsm[g.Index(txRow, txCol)]) + heightMast

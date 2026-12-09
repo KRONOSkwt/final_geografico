@@ -1,7 +1,7 @@
 /** Shared application state (docs/02 section 6.1). */
 
 import { create } from 'zustand'
-import type { Category, Place, TowerInput } from '../api/client'
+import type { Category, Place, ProfileResult, Scenario, TowerInput } from '../api/client'
 import type { ViewshedMetrics } from '../api/protocol'
 
 export type ViewMode = '2d' | 'vr'
@@ -65,6 +65,24 @@ export type AppState = {
   setSelectedBuilding: (building: SelectedBuilding | null) => void
   focusTarget: FocusTarget | null
   setFocusTarget: (target: FocusTarget | null) => void
+  activeTowerId: string | null
+  setActiveTower: (id: string | null) => void
+  activeCategories: Record<string, boolean>
+  toggleCategory: (slug: string) => void
+  panelsCollapsed: boolean
+  togglePanels: () => void
+  solarMinutes: number
+  setSolarMinutes: (minutes: number) => void
+  coverageOpacity: number
+  setCoverageOpacity: (opacity: number) => void
+  scenarios: Scenario[]
+  setScenarios: (scenarios: Scenario[]) => void
+  compareIds: [string | null, string | null]
+  setCompareId: (slot: 0 | 1, id: string | null) => void
+  profile: { status: 'idle' | 'pending' | 'ready' | 'error'; result: ProfileResult | null; error: string | null }
+  beginProfile: () => void
+  applyProfile: (result: ProfileResult) => void
+  failProfile: (message: string) => void
 }
 
 const initialCoverage: CoverageState = {
@@ -131,4 +149,30 @@ export const useAppStore = create<AppState>((set) => ({
   setSelectedBuilding: (selectedBuilding) => set({ selectedBuilding }),
   focusTarget: null,
   setFocusTarget: (focusTarget) => set({ focusTarget }),
+  activeTowerId: null,
+  setActiveTower: (activeTowerId) => set({ activeTowerId }),
+  activeCategories: {},
+  toggleCategory: (slug) =>
+    set((state) => ({
+      activeCategories: { ...state.activeCategories, [slug]: state.activeCategories[slug] === false },
+    })),
+  panelsCollapsed: false,
+  togglePanels: () => set((state) => ({ panelsCollapsed: !state.panelsCollapsed })),
+  solarMinutes: 10 * 60,
+  setSolarMinutes: (solarMinutes) => set({ solarMinutes }),
+  coverageOpacity: 0.55,
+  setCoverageOpacity: (coverageOpacity) => set({ coverageOpacity }),
+  scenarios: [],
+  setScenarios: (scenarios) => set({ scenarios }),
+  compareIds: [null, null],
+  setCompareId: (slot, id) =>
+    set((state) => {
+      const compareIds: [string | null, string | null] = [state.compareIds[0], state.compareIds[1]]
+      compareIds[slot] = id
+      return { compareIds }
+    }),
+  profile: { status: 'idle', result: null, error: null },
+  beginProfile: () => set((state) => ({ profile: { ...state.profile, status: 'pending', error: null } })),
+  applyProfile: (result) => set({ profile: { status: 'ready', result, error: null } }),
+  failProfile: (error) => set((state) => ({ profile: { ...state.profile, status: 'error', error } })),
 }))

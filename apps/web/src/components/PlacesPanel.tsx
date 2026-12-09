@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import { createPlace, fetchCategories, fetchPlaces, updatePlace, type Place } from '../api/client'
 import type { LoadedGeneration } from '../hooks/useGeneration'
+import { placeErrorMessage, validatePlace } from '../lib/placeForm'
 import { playFeedback } from '../sound/feedback'
 import { useAppStore } from '../store/useAppStore'
 
@@ -122,6 +123,11 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   const submit = async () => {
     if (!form) return
     setError(null)
+    const invalid = validatePlace(form, generation.spatialConfig.bounds_wgs84)
+    if (invalid) {
+      setError(invalid)
+      return
+    }
     const lon = Number(form.lon)
     const lat = Number(form.lat)
     try {
@@ -149,7 +155,7 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
       setForm(null)
       await refresh()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'No se pudo guardar el lugar.')
+      setError(placeErrorMessage(failure))
     }
   }
 

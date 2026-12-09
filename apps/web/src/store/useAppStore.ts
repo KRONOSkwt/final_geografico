@@ -163,7 +163,7 @@ export const useAppStore = create<AppState>((set) => ({
   setActiveTower: (activeTowerId) => set({ activeTowerId }),
   placePick: false,
   startPlacePick: () => set({ placePick: true }),
-  cancelPlacePick: () => set({ placePick: false, placePreview: null }),
+  cancelPlacePick: () => set({ placePick: false, placePreview: null, placeDraft: null }),
   placeDraft: null,
   placePreview: null,
   pickPlace: (lon, lat) => set({ placePick: false, placeDraft: { lon, lat }, placePreview: { lon, lat } }),

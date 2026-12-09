@@ -1,13 +1,16 @@
 /**
  * Click-to-place in the 3D scene: a pointer click that misses every interactive
  * object raycasts the terrain and moves the active tower to that ground point.
- * Building clicks keep selecting buildings (they are interactive, so the click
- * is never "missed"). Orbit drags are ignored via a small movement threshold.
+ * While a new place is being picked, the same click sets the place coordinates
+ * instead (keeping the pick mode consistent with the 2D map). Building clicks
+ * keep selecting buildings (they are interactive, so the click is never
+ * "missed"). Orbit drags are ignored via a small movement threshold.
  */
 
 import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { inverseUtm } from '../geo/utm'
 import type { LoadedGeneration } from '../hooks/useGeneration'
 import { useCoverageRequest } from '../hooks/useCoverageRequest'
 import { newTower } from '../lib/towers'
@@ -76,6 +79,11 @@ export function TowerPlacement({
       const utmY = grid.originY - hit.point.z
       if (!grid.utmToCell(utmX, utmY)) return
       const state = useAppStore.getState()
+      if (state.placePick) {
+        const { lon, lat } = inverseUtm(utmX, utmY)
+        state.pickPlace(lon, lat)
+        return
+      }
       const current = state.towers.find((tower) => tower.id === state.activeTowerId) ?? state.towers[0]
       const tower = current ? { ...current, utm_x: utmX, utm_y: utmY } : newTower('tower-1', utmX, utmY)
       state.upsertTower(tower)

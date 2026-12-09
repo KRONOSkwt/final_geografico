@@ -40,7 +40,8 @@ describe('place picking', () => {
     expect(useAppStore.getState().placePick).toBe(false)
 
     useAppStore.getState().pickPlace(-64.73, -21.53)
-    useAppStore.getState().clearPlaceDraft()
+    useAppStore.getState().cancelPlacePick()
     expect(useAppStore.getState().placeDraft).toBeNull()
+    expect(useAppStore.getState().placePreview).toBeNull()
   })
 })

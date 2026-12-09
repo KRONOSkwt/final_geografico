@@ -36,21 +36,31 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
   const muted = useAppStore((state) => state.muted)
   const placePick = useAppStore((state) => state.placePick)
   const placeDraft = useAppStore((state) => state.placeDraft)
+  const placePreview = useAppStore((state) => state.placePreview)
   const startPlacePick = useAppStore((state) => state.startPlacePick)
   const cancelPlacePick = useAppStore((state) => state.cancelPlacePick)
   const clearPlaceDraft = useAppStore((state) => state.clearPlaceDraft)
 
   const [form, setForm] = useState<FormState | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [justPicked, setJustPicked] = useState(false)
 
   // A 2D map click while "New place" is active fills the form coordinates.
   useEffect(() => {
     if (!placeDraft) return
     if (form?.mode === 'new') {
       setForm({ ...form, lon: placeDraft.lon.toFixed(6), lat: placeDraft.lat.toFixed(6) })
+      setJustPicked(true)
     }
     clearPlaceDraft()
   }, [placeDraft, form, clearPlaceDraft])
+
+  // Brief highlight on the coordinates that the map click just filled.
+  useEffect(() => {
+    if (!justPicked) return
+    const timer = window.setTimeout(() => setJustPicked(false), 1400)
+    return () => window.clearTimeout(timer)
+  }, [justPicked])
 
   const filtered = places.filter(
     (place) =>
@@ -141,10 +151,14 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
     }
   }
 
-  const field = (label: string, value: string, onChange: (value: string) => void) => (
+  const field = (label: string, value: string, onChange: (value: string) => void, inputClass = '') => (
     <label className="flex flex-col gap-0.5 text-xs">
       <span className="text-slate-400">{label}</span>
-      <input value={value} onChange={(event) => onChange(event.target.value)} className="rounded border border-slate-700 bg-slate-900 px-1.5 py-1" />
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`rounded border border-slate-700 bg-slate-900 px-1.5 py-1 transition ${inputClass}`}
+      />
     </label>
   )
 
@@ -234,6 +248,14 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
           {form.mode === 'new' && placePick && (
             <p className="text-xs text-slate-400">Haz clic en el mapa 2D para fijar las coordenadas, o escríbelas abajo.</p>
           )}
+          {form.mode === 'new' && !placePick && placePreview && (
+            <p className="flex items-center gap-2 text-xs text-slate-400">
+              Punto elegido en el mapa.
+              <button type="button" onClick={startPlacePick} className="rounded bg-slate-800 px-1.5 py-0.5 hover:bg-slate-700">
+                Elegir otro punto
+              </button>
+            </p>
+          )}
           <div className="mt-1 flex flex-col gap-1.5">
             {field('Nombre', form.name, (value) => setForm({ ...form, name: value }))}
             <label className="flex flex-col gap-0.5 text-xs">
@@ -253,8 +275,8 @@ export function PlacesPanel({ generation }: { generation: LoadedGeneration }) {
             {field('Descripción', form.description, (value) => setForm({ ...form, description: value }))}
             {field('Dato útil', form.useful_data, (value) => setForm({ ...form, useful_data: value }))}
             <div className="grid grid-cols-2 gap-1.5">
-              {field('Longitud', form.lon, (value) => setForm({ ...form, lon: value }))}
-              {field('Latitud', form.lat, (value) => setForm({ ...form, lat: value }))}
+              {field('Longitud', form.lon, (value) => setForm({ ...form, lon: value }), justPicked ? 'ring-2 ring-orange-500' : '')}
+              {field('Latitud', form.lat, (value) => setForm({ ...form, lat: value }), justPicked ? 'ring-2 ring-orange-500' : '')}
             </div>
             {error && <p className="text-xs text-red-400">{error}</p>}
             <div className="flex gap-1">

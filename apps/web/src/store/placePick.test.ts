@@ -4,7 +4,7 @@ import { useAppStore } from './useAppStore'
 
 describe('place picking', () => {
   beforeEach(() => {
-    useAppStore.setState({ towers: [], placePick: false, placeDraft: null })
+    useAppStore.setState({ towers: [], placePick: false, placeDraft: null, placePreview: null })
   })
 
   it('starts picking and stores coordinates without touching towers', () => {
@@ -18,6 +18,20 @@ describe('place picking', () => {
     expect(state.placePick).toBe(false)
     expect(state.placeDraft).toEqual({ lon: -64.73, lat: -21.53 })
     expect(state.towers).toBe(before)
+  })
+
+  it('keeps a map preview after the draft is consumed and clears it on cancel', () => {
+    useAppStore.getState().startPlacePick()
+    useAppStore.getState().pickPlace(-64.73, -21.53)
+    expect(useAppStore.getState().placePreview).toEqual({ lon: -64.73, lat: -21.53 })
+
+    // The form consumes the draft; the pulsing preview stays on the map.
+    useAppStore.getState().clearPlaceDraft()
+    expect(useAppStore.getState().placeDraft).toBeNull()
+    expect(useAppStore.getState().placePreview).toEqual({ lon: -64.73, lat: -21.53 })
+
+    useAppStore.getState().cancelPlacePick()
+    expect(useAppStore.getState().placePreview).toBeNull()
   })
 
   it('cancels picking and clears the draft', () => {

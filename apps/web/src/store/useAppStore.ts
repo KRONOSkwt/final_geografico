@@ -73,6 +73,8 @@ export type AppState = {
   cancelPlacePick: () => void
   /** Coordinates captured by the next 2D click, consumed by the place form. */
   placeDraft: { lon: number; lat: number } | null
+  /** Last picked point, kept on the map as a pulsing marker until the form closes. */
+  placePreview: { lon: number; lat: number } | null
   pickPlace: (lon: number, lat: number) => void
   clearPlaceDraft: () => void
   activeCategories: Record<string, boolean>
@@ -161,9 +163,10 @@ export const useAppStore = create<AppState>((set) => ({
   setActiveTower: (activeTowerId) => set({ activeTowerId }),
   placePick: false,
   startPlacePick: () => set({ placePick: true }),
-  cancelPlacePick: () => set({ placePick: false }),
+  cancelPlacePick: () => set({ placePick: false, placePreview: null }),
   placeDraft: null,
-  pickPlace: (lon, lat) => set({ placePick: false, placeDraft: { lon, lat } }),
+  placePreview: null,
+  pickPlace: (lon, lat) => set({ placePick: false, placeDraft: { lon, lat }, placePreview: { lon, lat } }),
   clearPlaceDraft: () => set({ placeDraft: null }),
   activeCategories: {},
   toggleCategory: (slug) =>

@@ -25,6 +25,7 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
   const coverageVisible = useAppStore((state) => state.layers.coverage)
   const populationVisible = useAppStore((state) => state.layers.population)
   const placePick = useAppStore((state) => state.placePick)
+  const placePreview = useAppStore((state) => state.placePreview)
 
   // The click always sees the latest closure.
   clickHandler.current = (latlng) => {
@@ -151,6 +152,22 @@ export function Map2DView({ generation }: { generation: LoadedGeneration }) {
       group.remove()
     }
   }, [places])
+
+  // Pulsing preview of the point picked for a new place (docs/05 section 3.1).
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !placePreview) return
+    const icon = L.divIcon({
+      className: '',
+      html: '<div class="place-pick-marker"><span class="ring"></span><span class="ring delay"></span><span class="dot"></span></div>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+    })
+    const marker = L.marker([placePreview.lat, placePreview.lon], { icon, interactive: false, keyboard: false }).addTo(map)
+    return () => {
+      marker.remove()
+    }
+  }, [placePreview])
 
   // Tower marker and radius.
   useEffect(() => {

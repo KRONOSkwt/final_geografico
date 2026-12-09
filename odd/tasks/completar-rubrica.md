@@ -17,6 +17,10 @@ S5. Defense video script (`docs/05` §7.2, verbatim flow, < 10 minutes): produce
 
 S6. (Objective only, not executed) Manual acceptance evidence. Objective: produce a dated verification record with one screenshot or clip per item and an explicit pass/fail, for (a) WebXR headset or emulator enter → exit → re-enter without reload, (b) real street-level collision and selection click, (c) projector output at the defense resolution, (d) Leaflet basemap alignment plus pan/zoom performance, (e) defense video rehearsal. Closing criterion: 5/5 with attached evidence and date; any failure opens a bug with reproduction steps. No code change is authorized by this objective.
 
+S7. Spanish interface: the visible UI text is in Spanish (`lang="es"`, buttons, labels, placeholders, aria-labels, map readout, VR button, comparison metrics). Verbatim user request: "el sistema debe estar (dentro de lo posible) en español". Technical data (table names, UTM, API names) stays as-is.
+
+S8. Opaque sidebar: the left panel column is fully opaque, not translucent. Verbatim user request: "quiero que el sidebar no sea translucido".
+
 ## Tasks
 
 - T1 [S1] README team names — inline — done (8380b3d)
@@ -24,7 +28,9 @@ S6. (Objective only, not executed) Manual acceptance evidence. Objective: produc
 - T3 [S3] place-pick mode on the 2D map with store tests — inline — done (e74faf4); RED observed, then 4 new tests green
 - T4 [S4] PostGIS export/restore scripts and README instructions; Risk item 5 (delivery/packaging) — inline — done (88bcaa1); verified against the live container (dump lists categories, places, place_seed_registry, scenarios, scenario_towers with data; the guard refused with 18 places)
 - T5 [S5] defense video script document — inline — done (0356a4f) (`odd/tasks/guion-video-defensa.md`)
-- T6 [S6] objective recorded only (this document) — inline — done (0356a4f)
+- T6 [S6] objective recorded only (this document) — inline — done
+- T7 [S7] Spanish interface across every web panel, map and VR button, plus `lang="es"` and the comparison labels with their tests — inline — done (a07dd88)
+- T8 [S8] opaque sidebar (`bg-slate-950` on the aside) — inline — done (a07dd88) (0356a4f)
 
 Route declaration: every task is inline. No writer trigger fires: parallel writers in one worktree are not allowed and the context backstop is not reached. T4 names Risk item 5, so it gets an independent verifier after its own checks.
 
@@ -37,3 +43,9 @@ L2: Gap analysis against `docs/05` confirmed 2 code gaps (S2, S3) and 3 delivera
 L3: T2/T3 test-first. RED: 3 test files failed (missing `markerAnimation`, `clickIntent`, and the store actions). GREEN after implementation: `pnpm typecheck` exit 0 and `pnpm --filter web test` 65/65 (58 existing + 7 new). The map click now routes through `resolveClickIntent`; picking a place never touches the tower array (asserted by reference identity).
 
 L4: T4 verified against the running `ojo-del-valle-db-1`: `export-db.ps1` produced a 14.1 KiB custom dump; `pg_restore -l` lists TABLE and TABLE DATA for `categories`, `places`, `place_seed_registry`, `scenarios`, `scenario_towers`; `import-db.ps1` refused to overwrite and exited 0 while the database has 18 places.
+
+L5 (user, verbatim): "quiero que el sidebar no sea translucido y tambien me gustaria que al poner new place me deje poner un punto en el mapa y que se pongan automaticamente la latitud y longitud, otra cosa, el sistema debe estar (dentro de lo posible) en español"
+
+L6: The independent verifier of T4 returned FAIL: CRITICAL B1 (the dump omitted `dataset_state`, so a fresh target fails `/api/ready`; confirmed in `etl/src/05_load_postgis.py:152` and `apps/api/internal/httpapi/api.go:135-139`), plus W1-W4 and S1-S2. T4 was reopened and fixed in d0a9185: export includes `dataset_state`, restore is `--single-transaction --exit-on-error`, the guard counts every catalog table, and the post-restore check prints all counts. Re-verified: probe restore into `odv_probe` restored 5 categories, 18 places, 18 registry, 1 dataset_state (`tarija-67dff7da0605`); the guard refused with 37 rows. Recheck delegated to the same verifier session.
+
+L7: The new-place-by-map-click flow (T3) was already committed in e74faf4; the running demo served the previous bundle, so a browser refresh is required. `apps/web/dist` was rebuilt; the served bundle now contains the new UI. `pnpm typecheck` 0, `pnpm test` 65/65 (Go + vitest), `pnpm build` OK after the Spanish translation.

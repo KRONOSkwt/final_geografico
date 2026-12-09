@@ -1,0 +1,103 @@
+/** Application shell: permanent 2D/VR toggle, shared store, tower control. */
+
+import { Component, useEffect, type ReactNode } from 'react'
+import { fetchCategories, fetchPlaces } from './api/client'
+import { MetricsPanel } from './components/MetricsPanel'
+import { PlacesPanel } from './components/PlacesPanel'
+import { TowerControl } from './components/TowerControl'
+import { useCoverageRequest } from './hooks/useCoverageRequest'
+import { useGeneration } from './hooks/useGeneration'
+import { Map2DView } from './map/Map2DView'
+import { WebVRView } from './scene/WebVRView'
+import { useAppStore } from './store/useAppStore'
+
+class ViewBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? <p className="p-4 text-slate-300">This view is unavailable in this browser.</p> : this.props.children
+  }
+}
+
+export function App() {
+  const view = useAppStore((state) => state.view)
+  const setView = useAppStore((state) => state.setView)
+  const setPlaces = useAppStore((state) => state.setPlaces)
+  const setCategories = useAppStore((state) => state.setCategories)
+  const generation = useGeneration()
+  const requestCoverage = useCoverageRequest()
+
+  // Places and categories load from the API only.
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.all([fetchCategories(controller.signal), fetchPlaces({}, controller.signal)])
+      .then(([categories, places]) => {
+        if (controller.signal.aborted) return
+        setCategories(categories)
+        setPlaces(places)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [setCategories, setPlaces])
+
+  // First tower at the grid center, then the first real coverage request.
+  useEffect(() => {
+    if (generation.kind !== 'ready') return
+    if (useAppStore.getState().towers.length > 0) return
+    const grid = generation.generation.grid
+    const { x, y } = grid.cellCenter(Math.floor(grid.rows / 2), Math.floor(grid.cols / 2))
+    useAppStore.getState().upsertTower({
+      id: 'tower-1',
+      name: 'Torre central',
+      utm_x: x,
+      utm_y: y,
+      height_mast_m: 30,
+      radius_max_m: 3500,
+      height_rx_m: 2,
+      active: true,
+    })
+    void requestCoverage(useAppStore.getState().towers, useAppStore.getState().curvature)
+  }, [generation, requestCoverage])
+
+  const toggleClass = (active: boolean) =>
+    `px-3 py-1.5 text-sm font-medium ${active ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`
+
+  return (
+    <div className="flex h-screen flex-col bg-slate-950 text-slate-100">
+      <header className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
+        <div>
+          <h1 className="text-lg font-semibold">Ojo del Valle</h1>
+          <p className="text-xs text-slate-400">Tarija visibility and coverage analysis</p>
+        </div>
+        <div role="group" aria-label="View mode" className="flex overflow-hidden rounded border border-slate-700">
+          <button type="button" onClick={() => setView('2d')} className={toggleClass(view === '2d')}>
+            2D Map
+          </button>
+          <button type="button" onClick={() => setView('vr')} className={toggleClass(view === 'vr')}>
+            3D / VR
+          </button>
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-slate-800 p-3">
+          {generation.kind === 'ready' && <TowerControl generation={generation.generation} />}
+          <MetricsPanel />
+          {generation.kind === 'ready' && <PlacesPanel generation={generation.generation} />}
+        </aside>
+        <main className="min-w-0 flex-1">
+          <ViewBoundary>
+            {generation.kind === 'loading' && <p className="p-4">Loading the published generation…</p>}
+            {generation.kind === 'failed' && <p className="p-4 text-red-400">Generation unavailable: {generation.message}</p>}
+            {generation.kind === 'ready' &&
+              (view === '2d' ? <Map2DView generation={generation.generation} /> : <WebVRView generation={generation.generation} />)}
+          </ViewBoundary>
+        </main>
+      </div>
+    </div>
+  )
+}

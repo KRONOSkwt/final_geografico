@@ -3,6 +3,8 @@ package httpapi
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -10,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -320,6 +323,78 @@ func TestViewshedComputeVSH1(t *testing.T) {
 	for i, v := range zeroMask {
 		if v != 0 {
 			t.Fatalf("zero towers must produce an all-zero mask at %d", i)
+		}
+	}
+}
+
+// Golden VSH1 response: fixed scenario, mask hash and metrics pinned from the real packer.
+func TestVSH1GoldenResponse(t *testing.T) {
+	api, _ := newAPI(t)
+	rec := do(t, api, http.MethodPost, "/api/viewshed/compute", towerBody(true, 50))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("viewshed = %d: %s", rec.Code, rec.Body)
+	}
+	metricsJSON, mask, err := vsh1.Unpack(rec.Body.Bytes())
+	if err != nil {
+		t.Fatalf("VSH1: %v", err)
+	}
+	var payload map[string]any
+	if err := json.Unmarshal(metricsJSON, &payload); err != nil {
+		t.Fatal(err)
+	}
+	delete(payload, "timing_ms") // wall-clock timing is not reproducible
+	normalized, err := json.Marshal(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const goldenMetrics = `{"area_covered_km2":0.00765625,"blind_area_km2":143.99234375,"buildings_covered":0,"buildings_pct":0,"buildings_total":1,"coverage_pct":0.005316840277777777,"population_covered":0,"population_pct":0,"population_total":6,"redundancy_counts":{"level_0":921551,"level_1":49,"level_2":0,"level_3_plus":0}}`
+	if string(normalized) != goldenMetrics {
+		t.Fatalf("golden metrics changed:\n got %s\nwant %s", normalized, goldenMetrics)
+	}
+	sum := sha256.Sum256(mask)
+	const goldenMaskSHA256 = `cdbb2bb84032b92cd2aae8e29a5198725dfb436bbc9b438ffd703953e15ea11d`
+	if got := hex.EncodeToString(sum[:]); got != goldenMaskSHA256 {
+		t.Fatalf("golden mask hash changed: got %s want %s", got, goldenMaskSHA256)
+	}
+}
+
+// Bounded concurrent load: parallel requests must all succeed with identical masks.
+func TestConcurrentViewshedRequests(t *testing.T) {
+	api, _ := newAPI(t)
+	const requests = 8
+	bodies := make([][]byte, requests)
+	codes := make([]int, requests)
+	var wg sync.WaitGroup
+	for i := 0; i < requests; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			recorder := httptest.NewRecorder()
+			raw, _ := json.Marshal(towerBody(true, 25))
+			NewRouter(api, "http://localhost:5173").ServeHTTP(
+				recorder, httptest.NewRequest(http.MethodPost, "/api/viewshed/compute", bytes.NewReader(raw)))
+			codes[i] = recorder.Code
+			bodies[i] = recorder.Body.Bytes()
+		}(i)
+	}
+	wg.Wait()
+
+	_, reference, err := vsh1.Unpack(bodies[0])
+	if err != nil {
+		t.Fatalf("VSH1: %v", err)
+	}
+	for i := 0; i < requests; i++ {
+		if codes[i] != http.StatusOK {
+			t.Fatalf("request %d = %d", i, codes[i])
+		}
+		_, mask, err := vsh1.Unpack(bodies[i])
+		if err != nil {
+			t.Fatalf("request %d: %v", i, err)
+		}
+		for j := range reference {
+			if mask[j] != reference[j] {
+				t.Fatalf("request %d mask differs at %d", i, j)
+			}
 		}
 	}
 }

@@ -223,6 +223,25 @@ func TestTowerMaskObstacleCastsShadow(t *testing.T) {
 	}
 }
 
+func TestSingleCellAndRadiusBoundary(t *testing.T) {
+	g := testGrid(t, 40, 40, 10)
+	dsm := flatDSM(g)
+
+	// Null span: the same cell has distance zero, no intermediate obstacle and no clearance.
+	res := Evaluate(g, dsm, 20, 20, 20, 20, 10, 2, true)
+	if !res.Visible || res.Obstruction != nil || res.MinClearance != nil {
+		t.Fatalf("same-cell link = %+v", res)
+	}
+
+	// Radius boundary is inclusive by center distance: (20,22) is exactly 20 m away.
+	if mask := TowerMask(context.Background(), g, dsm, 20, 20, 30, 2, 20, false); mask[g.Index(20, 22)] != 1 {
+		t.Fatal("a destination at exactly the radius must be included")
+	}
+	if mask := TowerMask(context.Background(), g, dsm, 20, 20, 30, 2, 19.99, false); mask[g.Index(20, 22)] != 0 {
+		t.Fatal("a destination beyond the radius must be excluded")
+	}
+}
+
 func TestSumMasksSaturatesAtFive(t *testing.T) {
 	masks := make([][]uint8, 6)
 	for i := range masks {
